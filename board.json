@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T15:25",
+ "updated": "2026-11-30T20:36",
  "progress": [
   {
    "subject": "Physiology",
@@ -71,13 +71,36 @@
  ],
  "notices": [
   {
+   "title": "Histology: أول محاضرة محذوفة",
+   "title_en": "Histology: first lecture removed",
+   "date": "2026-11-30",
+   "track": "all",
+   "ts": "2026-11-30T20:35",
+   "text": "أول محاضرة في Histology محذوفة.\nمن Cytology وكل اللي بعدها داخل في محتوى الفاينل.",
+   "text_en": "The first Histology lecture is removed.\nFrom Cytology onward, everything is included in the final content.",
+   "items": [
+    {
+     "ok": false,
+     "subject": "Histology",
+     "text": "أول محاضرة محذوفة",
+     "text_en": "First lecture is removed"
+    },
+    {
+     "ok": true,
+     "subject": "Histology",
+     "text": "من Cytology لآخر المحتوى داخل في الفاينل",
+     "text_en": "From Cytology onward is included in the final"
+    }
+   ]
+  },
+  {
    "title": "محتوى الفاينل",
    "title_en": "Final exam content",
    "pin": true,
    "date": "2026-11-22",
    "track": "all",
-   "text": "Biochemistry: محتوى الميدترم مش داخل في الفاينل.\nAnatomy: محتوى الميدترم داخل في الفاينل.\nباقي المواد: كل المحتوى داخل لحد دلوقتي، ما عدا Biochemistry.\nPhysiology: أول 18 صفحة مش داخلين في الفاينل.",
-   "text_en": "Biochemistry: midterm content is NOT in the final.\nAnatomy: midterm content IS in the final.\nOther subjects: everything so far is included, except Biochemistry.\nPhysiology: the first 18 pages are NOT included in the final.",
+   "text": "Biochemistry: محتوى الميدترم مش داخل في الفاينل.\nAnatomy: محتوى الميدترم داخل في الفاينل.\nHistology: أول محاضرة محذوفة، ومن Cytology كله داخل في الفاينل.\nباقي المواد: كل المحتوى داخل لحد دلوقتي، ما عدا Biochemistry.\nPhysiology: أول 18 صفحة مش داخلين في الفاينل.",
+   "text_en": "Biochemistry: midterm content is NOT in the final.\nAnatomy: midterm content IS in the final.\nHistology: first lecture removed; from Cytology onward is included in the final.\nOther subjects: everything so far is included, except Biochemistry.\nPhysiology: the first 18 pages are NOT included in the final.",
    "items": [
     {
      "ok": false,
@@ -99,7 +122,13 @@
     },
     {
      "ok": true,
-     "subject": "Histology · Embryology · باقي المواد",
+     "subject": "Histology",
+     "text": "أول محاضرة محذوفة، ومن Cytology كله داخل في الفاينل",
+     "text_en": "First lecture removed; from Cytology onward is included in the final"
+    },
+    {
+     "ok": true,
+     "subject": "Embryology · باقي المواد",
      "text": "كل المحتوى لحد دلوقتي داخل في الفاينل",
      "text_en": "All content so far is included in the final"
     }
