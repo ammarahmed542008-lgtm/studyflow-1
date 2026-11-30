@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T20:36",
+ "updated": "2026-11-30T20:40",
  "progress": [
   {
    "subject": "Physiology",
@@ -51,12 +51,24 @@
   },
   {
    "subject": "Biochemistry",
-   "page": 100,
-   "text": "صفحة 100",
-   "text_en": "Page 100",
-   "date": "2026-11-22",
+   "page": 121,
+   "text": "صفحة 121",
+   "text_en": "Page 121",
+   "date": "2026-11-30",
    "track": "all",
-   "ts": "2026-11-22T12:02"
+   "ts": "2026-11-30T20:40",
+   "ranges": [
+    [
+     1,
+     100
+    ],
+    [
+     111,
+     121
+    ]
+   ],
+   "note": "المذاكَر: من 1 إلى 100، ومن 111 إلى 121",
+   "note_en": "Covered: 1 to 100, and 111 to 121"
   },
   {
    "subject": "Anatomy",
