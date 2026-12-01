@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T15:55",
+ "updated": "2026-12-01T15:58",
  "progress": [
   {
    "subject": "Physiology",
@@ -22,12 +22,12 @@
   },
   {
    "subject": "Professionalism",
-   "page": 92,
-   "text": "صفحة 92",
-   "text_en": "Page 92",
-   "date": "2026-11-23",
+   "text": "Finished",
+   "text_en": "Finished",
+   "date": "2026-12-01",
    "track": "all",
-   "ts": "2026-11-23T11:47"
+   "ts": "2026-12-01T15:58",
+   "done": true
   },
   {
    "subject": "Histology",
