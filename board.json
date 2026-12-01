@@ -12,12 +12,13 @@
   },
   {
    "subject": "Embryology",
-   "text": "خلصت",
+   "text": "Finished",
    "text_en": "Finished",
    "date": "2026-12-01",
    "track": "all",
    "ts": "2026-12-01T15:55",
-   "done": true
+   "done": true,
+   "ar": "Embryology"
   },
   {
    "subject": "Professionalism",
