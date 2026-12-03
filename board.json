@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T15:58",
+ "updated": "2026-12-03T11:45",
  "progress": [
   {
    "subject": "Physiology",
@@ -154,6 +154,15 @@
   }
  ],
  "formatives": [
+  {
+   "subject": "Professionalism",
+   "start": "2026-12-03T18:00",
+   "end": "2026-12-04T00:00",
+   "content": "آخر فورم للبروف",
+   "content_en": "Last Professionalism form",
+   "track": "all",
+   "url": "https://svuqenamed.ekb.eg/go/ligj2d"
+  },
   {
    "subject": "Physiology",
    "start": "2026-11-27T18:00",
