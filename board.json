@@ -1,22 +1,23 @@
 {
- "updated": "2026-12-03T11:47",
+ "updated": "2026-12-08T00:55",
  "progress": [
   {
    "subject": "Physiology",
-   "text": "صفحة 78",
-   "text_en": "Page 78",
-   "date": "2026-12-01",
+   "text": "Finished",
+   "text_en": "Finished",
+   "date": "2026-12-08",
    "track": "all",
-   "ts": "2026-12-01T15:55",
-   "page": 78
+   "ts": "2026-12-08T00:55",
+   "done": true,
+   "ar": "Physiology"
   },
   {
    "subject": "Embryology",
    "text": "Finished",
    "text_en": "Finished",
-   "date": "2026-12-01",
+   "date": "2026-12-08",
    "track": "all",
-   "ts": "2026-12-01T15:55",
+   "ts": "2026-12-08T00:55",
    "done": true,
    "ar": "Embryology"
   },
@@ -24,50 +25,41 @@
    "subject": "Professionalism",
    "text": "Finished",
    "text_en": "Finished",
-   "date": "2026-12-01",
+   "date": "2026-12-08",
    "track": "all",
-   "ts": "2026-12-01T15:58",
-   "done": true
+   "ts": "2026-12-08T00:55",
+   "done": true,
+   "ar": "Professionalism"
   },
   {
    "subject": "Histology",
-   "page": 112,
-   "text": "صفحة 112",
-   "text_en": "Page 112",
-   "date": "2026-12-01",
+   "text": "Finished",
+   "text_en": "Finished",
+   "date": "2026-12-08",
    "track": "all",
-   "ts": "2026-12-01T15:55"
+   "ts": "2026-12-08T00:55",
+   "done": true,
+   "ar": "Histology"
   },
   {
    "subject": "Biochemistry",
-   "page": 121,
-   "text": "صفحة 121",
-   "text_en": "Page 121",
-   "date": "2026-11-30",
+   "text": "Finished",
+   "text_en": "Finished",
+   "date": "2026-12-08",
    "track": "all",
-   "ts": "2026-11-30T20:40",
-   "ranges": [
-    [
-     1,
-     100
-    ],
-    [
-     111,
-     121
-    ]
-   ],
-   "note": "المذاكَر: من 1 إلى 100، ومن 111 إلى 121",
-   "note_en": "Covered: 1 to 100, and 111 to 121"
+   "ts": "2026-12-08T00:55",
+   "done": true,
+   "ar": "Biochemistry"
   },
   {
    "subject": "Anatomy",
-   "text": "Intro finished",
-   "text_en": "Intro finished",
+   "text": "Finished",
+   "text_en": "Finished",
    "ar": "Anatomy",
    "done": true,
-   "date": "2026-11-22",
+   "date": "2026-12-08",
    "track": "all",
-   "ts": "2026-11-22T07:05"
+   "ts": "2026-12-08T00:55"
   }
  ],
  "notices": [
