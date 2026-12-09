@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T00:55",
+ "updated": "2026-12-09T12:30",
  "progress": [
   {
    "subject": "Physiology",
@@ -92,8 +92,8 @@
    "pin": true,
    "date": "2026-11-22",
    "track": "all",
-   "text": "Biochemistry: محتوى الميدترم مش داخل في الفاينل.\nAnatomy: محتوى الميدترم داخل في الفاينل.\nHistology: أول محاضرة محذوفة، ومن Cytology كله داخل في الفاينل.\nباقي المواد: كل المحتوى داخل لحد دلوقتي، ما عدا Biochemistry.\nPhysiology: أول 18 صفحة مش داخلين في الفاينل.",
-   "text_en": "Biochemistry: midterm content is NOT in the final.\nAnatomy: midterm content IS in the final.\nHistology: first lecture removed; from Cytology onward is included in the final.\nOther subjects: everything so far is included, except Biochemistry.\nPhysiology: the first 18 pages are NOT included in the final.",
+   "text": "Biochemistry: محتوى الميدترم مش داخل في الفاينل.\nAnatomy: محتوى الميدترم داخل في الفاينل.\nHistology: أول محاضرة محذوفة، ومن Cytology كله داخل في الفاينل.\nباقي المواد: كل المحتوى داخل لحد دلوقتي، ما عدا Biochemistry.",
+   "text_en": "Biochemistry: midterm content is NOT in the final.\nAnatomy: midterm content IS in the final.\nHistology: first lecture removed; from Cytology onward is included in the final.\nOther subjects: everything so far is included, except Biochemistry.",
    "items": [
     {
      "ok": false,
@@ -106,12 +106,6 @@
      "subject": "Anatomy",
      "text": "محتوى الميدترم داخل في الفاينل",
      "text_en": "Midterm content is in the final"
-    },
-    {
-     "ok": false,
-     "subject": "Physiology",
-     "text": "أول 18 صفحة مش داخلين في الفاينل",
-     "text_en": "The first 18 pages are not included in the final"
     },
     {
      "ok": true,
