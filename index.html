@@ -1191,7 +1191,7 @@ function getPersonalWeek(){const n=Number(localStorage.getItem('sf_personal_view
 function lessonWeek(l){const direct=Number(l.officialWeek||0);if(direct>=6&&direct<=60)return direct;const m=String(l.officialKey||'').match(/^week(\d+)\|/i);return m?Number(m[1]):null}
 const OFFICIAL_EXAMS=[['Mid Anatomy','2026-11-07','Mid'],['Mid Histology','2026-11-09','Mid'],['Mid Physiology','2026-11-11','Mid'],['Mid Bio','2026-11-14','Mid'],['Mid Professionalism','2026-11-16','Mid'],['Practical Histology','2026-12-13','Practical'],['Practical Professionalism','2026-12-15','Practical'],['Practical Physiology','2026-12-17','Practical'],['Practical Bio','2026-12-20','Practical'],['Practical Anatomy','2026-12-23','Practical'],['Final Anatomy','2026-12-31','Final'],['Final Professionalism','2027-01-05','Final'],['Final Histology','2027-01-09','Final'],['Final Physiology','2027-01-14','Final'],['Final Bio','2027-01-21','Final']];
 function daysUntil(date){return Math.ceil((new Date(date+'T00:00:00')-new Date(new Date().toDateString()))/86400000)}
-function countdownText(n){if(lang==='en')return n<0?'Passed':n===0?'Today':n===1?'1 day left':`${n} days left`;return n<0?'انتهى موعده':n===0?'موعده اليوم':n===1?'باقي يوم واحد':`باقي ${n} يومًا`}
+function countdownText(n){if(lang==='en')return n<0?'Passed':n===0?'Today':n===1?'1 day left':`${n} days left`;return n<0?'انتهى موعده':n===0?'موعده اليوم':n===1?'باقي يوم واحد':n===2?'باقي يومين':n<=10?`باقي ${n} أيام`:`باقي ${n} يومًا`}
 function updateHeroExam(){const all=[...OFFICIAL_EXAMS.map(x=>({name:x[0],date:x[1],type:x[2],official:true})),...exams.map(x=>({name:`${x.type||'Exam'} ${x.name}`,date:x.date,type:x.type||'Exam'}))].filter(x=>x.date&&daysUntil(x.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));const name=$('heroExamName'),count=$('heroExamCountdown');if(!name||!count)return;if(!all.length){name.textContent='أضف موعد امتحانك';count.textContent='وسنحسب لك الوقت المتبقي';return}name.textContent=all[0].name;count.textContent=countdownText(daysUntil(all[0].date))+' · '+all[0].date}
 function renderTasksOnly(){
  const sortTasks=(a,b)=>(b.priority||2)-(a.priority||2)||(a.due||'9999').localeCompare(b.due||'9999');
@@ -2276,7 +2276,7 @@ window.refreshMyExamsPopup=function(){
  const c=$('myExamsCount');if(c)c.textContent=String(exams.length);
 };
 function bindExams(){
- document.querySelectorAll('[data-exam-group]').forEach(el=>el.addEventListener('click',()=>{const type=el.dataset.examGroup;const items=(window.sfOfficialExams?sfOfficialExams():OFFICIAL_EXAMS).map(x=>({name:x[0],date:x[1],type:x[2]})).filter(x=>x.type===type).sort((a,b)=>a.date.localeCompare(b.date));$('myExamsPopupList').innerHTML=items.map(x=>`<div class="exam-popup-item"><b>${esc(x.name)}</b><div>${esc(x.date)} · ${daysUntil(x.date)>=0?countdownText(daysUntil(x.date)):(en()?'Date passed':'انتهى الموعد')}</div></div>`).join('')||`<div class="empty">${en()?'No exams scheduled.':'لا توجد مواعيد.'}</div>`;$('myExamsPopup').classList.add('open')}));
+ document.querySelectorAll('[data-exam-group]').forEach(el=>el.addEventListener('click',()=>{const type=el.dataset.examGroup;const items=(window.sfOfficialExams?sfOfficialExams():OFFICIAL_EXAMS).map(x=>({name:x[0],date:x[1],type:x[2]})).filter(x=>x.type===type).sort((a,b)=>a.date.localeCompare(b.date));const gl={Mid:['📝 الميد','📝 Midterms'],Practical:['🧪 البراكتيكل','🧪 Practicals'],Final:['🎓 الفاينل','🎓 Finals']}[type]||['📌','📌'];const pp=$('myExamsPopup'),ph=pp.querySelector('h2'),pd=pp.querySelector('.muted');if(ph)ph.textContent=en()?gl[1]:gl[0];if(pd)pd.textContent=en()?'Official exam dates and time remaining.':'مواعيد الامتحانات الرسمية والوقت المتبقي لكل امتحان.';$('myExamsPopupList').innerHTML=items.map(x=>`<div class="exam-popup-item"><b>${esc(x.name)}</b><div>${esc(fmt(new Date(x.date+'T12:00:00'),{weekday:'long',day:'numeric',month:'numeric',year:'numeric'}))} · ${daysUntil(x.date)>=0?countdownText(daysUntil(x.date)):(en()?'Date passed':'انتهى الموعد')}</div></div>`).join('')||`<div class="empty">${en()?'No exams scheduled.':'لا توجد مواعيد.'}</div>`;$('myExamsPopup').classList.add('open')}));
  $('myExamsBox')?.addEventListener('click',()=>{refreshMyExamsPopup();translateExamUI();$('myExamsPopup').classList.add('open')});
  $('closeMyExams')?.addEventListener('click',()=>$('myExamsPopup').classList.remove('open'));
  $('myExamsPopup')?.addEventListener('click',e=>{if(e.target.id==='myExamsPopup')e.target.classList.remove('open')});
@@ -2451,7 +2451,7 @@ setInterval(()=>{sfPushWidget()},10*60*1000);
 /* StudyFlow: in-app update check + "install update" button (hosted on any static host, e.g. GitHub Pages) */
 (()=>{
 'use strict';
-const VERSION='3.9.24';
+const VERSION='3.9.25';
 const $=id=>document.getElementById(id);
 const safe=f=>{try{return f()}catch(e){console.warn('[sf update]',e)}};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
