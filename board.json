@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T12:30",
+ "updated": "2026-12-13T00:30",
  "progress": [
   {
    "subject": "Physiology",
@@ -140,6 +140,15 @@
   }
  ],
  "formatives": [
+  {
+   "subject": "Anatomy",
+   "start": "2026-12-13T18:00",
+   "end": "2026-12-14T09:00",
+   "content": "",
+   "content_en": "",
+   "track": "all",
+   "url": "https://svuqenamed.ekb.eg/profile/8c957d8b-6635-49aa-b71f-f3d53174b982/assignments/e398f3ae91bc-4690-8cb5-ef2c7d2a599f"
+  },
   {
    "subject": "Professionalism",
    "start": "2026-12-03T18:00",
