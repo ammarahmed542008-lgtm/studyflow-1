@@ -2275,8 +2275,17 @@ window.refreshMyExamsPopup=function(){
  list.querySelectorAll('[data-delete-manual-exam]').forEach(b=>b.onclick=()=>{exams=exams.filter(x=>String(x.id)!==b.dataset.deleteManualExam);persist();refreshMyExamsPopup()});
  const c=$('myExamsCount');if(c)c.textContent=String(exams.length);
 };
+/* official exam details (ahlia exam table): start time, duration in minutes, building */
+const EXI={'Practical Histology|2026-12-13':['08:30',0],'Practical Professionalism|2026-12-15':['09:00',0],'Practical Physiology|2026-12-17':['08:00',0],'Practical Bio|2026-12-20':['09:00',0],'Practical Anatomy|2026-12-23':['09:00',0],'Final Anatomy|2026-12-31':['09:00',180],'Final Professionalism|2027-01-05':['09:00',90],'Final Histology|2027-01-09':['09:00',90],'Final Physiology|2027-01-14':['09:00',90],'Final Bio|2027-01-21':['09:00',120]};
+const exT12=(hm,e)=>{const [h,m]=hm.split(':').map(Number);const ap=h>=12?(e?'PM':'م'):(e?'AM':'ص');const hh=((h+11)%12)+1;return hh+':'+pad(m)+' '+ap};
+const addMin=(hm,d)=>{const [h,m]=hm.split(':').map(Number);const t=h*60+m+d;return pad(Math.floor(t/60)%24)+':'+pad(t%60)};
+const durTxt=d=>en()?(d%60?(d/60).toFixed(1).replace('.0','')+' h':(d/60)+' h'):(d===60?'ساعة':d===90?'ساعة ونص':d===120?'ساعتين':d%60===0&&d/60<=10?(d/60)+' ساعات':d+' دقيقة');
+window.sfExamInfo=(name,date)=>{const x=EXI[name+'|'+date];if(!x)return null;const [h,m]=x[0].split(':').map(Number),[y,mo,d]=date.split('-').map(Number);
+ const start=new Date(y,mo-1,d,h,m).getTime();
+ const when=x[1]?(exT12(x[0],en())+' – '+exT12(addMin(x[0],x[1]),en())+' · '+durTxt(x[1])):(en()?'From ':'من ')+exT12(x[0],en());
+ return {start,when,place:en()?'Medical Building 3':'مبنى طبي 3',hm:x[0],dur:x[1],t:exT12(x[0],en())}};
 function bindExams(){
- document.querySelectorAll('[data-exam-group]').forEach(el=>el.addEventListener('click',()=>{const type=el.dataset.examGroup;const items=(window.sfOfficialExams?sfOfficialExams():OFFICIAL_EXAMS).map(x=>({name:x[0],date:x[1],type:x[2]})).filter(x=>x.type===type).sort((a,b)=>a.date.localeCompare(b.date));const gl={Mid:['📝 الميد','📝 Midterms'],Practical:['🧪 البراكتيكل','🧪 Practicals'],Final:['🎓 الفاينل','🎓 Finals']}[type]||['📌','📌'];const pp=$('myExamsPopup'),ph=pp.querySelector('h2'),pd=pp.querySelector('.muted');if(ph)ph.textContent=en()?gl[1]:gl[0];if(pd)pd.textContent=en()?'Official exam dates and time remaining.':'مواعيد الامتحانات الرسمية والوقت المتبقي لكل امتحان.';$('myExamsPopupList').innerHTML=items.map(x=>`<div class="exam-popup-item"><b>${esc(x.name)}</b><div>${esc(fmt(new Date(x.date+'T12:00:00'),{weekday:'long',day:'numeric',month:'numeric',year:'numeric'}))} · ${daysUntil(x.date)>=0?countdownText(daysUntil(x.date)):(en()?'Date passed':'انتهى الموعد')}</div></div>`).join('')||`<div class="empty">${en()?'No exams scheduled.':'لا توجد مواعيد.'}</div>`;$('myExamsPopup').classList.add('open')}));
+ document.querySelectorAll('[data-exam-group]').forEach(el=>el.addEventListener('click',()=>{const type=el.dataset.examGroup;const items=(window.sfOfficialExams?sfOfficialExams():OFFICIAL_EXAMS).map(x=>({name:x[0],date:x[1],type:x[2]})).filter(x=>x.type===type).sort((a,b)=>a.date.localeCompare(b.date));const gl={Mid:['📝 الميد','📝 Midterms'],Practical:['🧪 البراكتيكل','🧪 Practicals'],Final:['🎓 الفاينل','🎓 Finals']}[type]||['📌','📌'];const pp=$('myExamsPopup'),ph=pp.querySelector('h2'),pd=pp.querySelector('.muted');if(ph)ph.textContent=en()?gl[1]:gl[0];if(pd)pd.textContent=en()?'Official exam dates and time remaining.':'مواعيد الامتحانات الرسمية والوقت المتبقي لكل امتحان.';window.__exRules=type!=='Mid';$('myExamsPopupList').innerHTML=items.map(x=>`<div class="exam-popup-item"><b>${esc(x.name)}</b><div>${esc(fmt(new Date(x.date+'T12:00:00'),{weekday:'long',day:'numeric',month:'numeric',year:'numeric'}))} · ${daysUntil(x.date)>=0?countdownText(daysUntil(x.date)):(en()?'Date passed':'انتهى الموعد')}</div>${(()=>{const i=sfExamInfo(x.name,x.date);return i?`<div class="muted" style="margin-top:4px">🕘 ${i.when}</div><div class="muted">📍 ${i.place}</div>`:''})()}</div>`).join('')||`<div class="empty">${en()?'No exams scheduled.':'لا توجد مواعيد.'}</div>`;if(type!=='Mid')$('myExamsPopupList').insertAdjacentHTML('beforeend',`<div class="muted" style="margin-top:10px">${en()?'📝 Bring your ID card. Mobiles and smart watches are not allowed.':'📝 هات كارنيه الجامعة أو البطاقة. ممنوع الموبايل والساعات الذكية.'}</div>`);$('myExamsPopup').classList.add('open')}));
  $('myExamsBox')?.addEventListener('click',()=>{refreshMyExamsPopup();translateExamUI();$('myExamsPopup').classList.add('open')});
  $('closeMyExams')?.addEventListener('click',()=>$('myExamsPopup').classList.remove('open'));
  $('myExamsPopup')?.addEventListener('click',e=>{if(e.target.id==='myExamsPopup')e.target.classList.remove('open')});
@@ -2349,6 +2358,13 @@ function plan(pastMin=0){
  if(on('task')){tasks.forEach(t=>{if(t.done||!t.due||!t.endTime||t.alert==='off')return;const at=new Date(t.due+'T'+t.endTime).getTime();add('T'+t.id+t.due+t.endTime,at,en()?'StudyFlow · Task time is up':'StudyFlow · انتهى وقت المهمة',t.name)})}
  if(on('exam')){const all=[...OFFICIAL_EXAMS.map(x=>({name:x[0],date:x[1]})),...exams.map(x=>({name:(x.name||'')+(x.subject?' · '+x.subject:''),date:x.date}))];
   all.forEach(x=>{const m=String(x.date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return;const y=+m[1],mo=+m[2]-1,d=+m[3];
+   const xi=window.sfExamInfo?sfExamInfo(x.name,x.date):null;
+   if(xi){const nm=x.name,det=(xi.dur?xi.when:(en()?'From ':'من ')+xi.t)+' · '+xi.place;
+    add('X3'+nm+x.date,new Date(y,mo,d-3,20,0).getTime(),en()?'🎓 Exam in 3 days':'🎓 امتحان بعد 3 أيام',nm+' · '+det);
+    add('X1'+nm+x.date,new Date(y,mo,d-1,20,0).getTime(),en()?'🎓 Exam tomorrow':'🎓 امتحان بكرة',nm+' · '+det+(en()?' · bring your ID, no mobile':' · هات الكارنيه، ممنوع الموبايل'));
+    add('X2'+nm+x.date,xi.start-2*36e5,en()?'🎓 Exam in 2 hours':'🎓 امتحانك بعد ساعتين',nm+' · '+xi.place);
+    add('X5'+nm+x.date,xi.start-30*6e4,en()?'🎓 Exam in 30 min':'🎓 امتحانك بعد نص ساعة',nm+' · '+xi.place+(en()?' · ID card, no mobile':' · الكارنيه، من غير موبايل'));
+    return}
    add('E1'+x.name+x.date,new Date(y,mo,d-1,20,0).getTime(),en()?'🎓 Exam tomorrow':'🎓 امتحان بكرة',x.name);
    add('E0'+x.name+x.date,new Date(y,mo,d,7,0).getTime(),en()?'🎓 Exam today — good luck!':'🎓 امتحان النهارده — بالتوفيق!',x.name)})}
  try{(window.sfFormativeNotifs?sfFormativeNotifs():[]).forEach(n=>add(n.tag,n.at,n.title,n.body))}catch(e){}
@@ -2452,7 +2468,7 @@ setInterval(()=>{sfPushWidget()},10*60*1000);
 /* StudyFlow: in-app update check + "install update" button (hosted on any static host, e.g. GitHub Pages) */
 (()=>{
 'use strict';
-const VERSION='3.9.26';
+const VERSION='3.9.27';
 const $=id=>document.getElementById(id);
 const safe=f=>{try{return f()}catch(e){console.warn('[sf update]',e)}};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
