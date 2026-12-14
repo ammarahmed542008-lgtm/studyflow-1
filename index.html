@@ -906,6 +906,18 @@ body.dark .sf-dr-head b,body.dark .sf-dr-head small{display:none!important}
 .exam-popup{padding-bottom:150px!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .exam-popup-card{margin-bottom:10px}
 
+/* developer credit (drawer) + hide old page footer */
+.footer{display:none!important}
+.sf-dev{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 14px 9px 12px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--blue) 45%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 22%,transparent),color-mix(in srgb,#a855f7 18%,transparent));color:inherit;font:inherit;cursor:pointer;text-align:start;box-shadow:0 6px 18px #0003}
+.sf-dev:active{transform:scale(.97)}
+.sf-dev-ic{font-size:20px;line-height:1}
+.sf-dev-tx{display:flex;flex-direction:column;line-height:1.25}
+.sf-dev-tx small{font-size:11px;opacity:.75}
+.sf-dev-tx b{font-size:14px;direction:ltr;text-align:start}
+.sf-dr-head #sfDrSub{display:none}
+body .sf-dr-head .sf-dev-tx b{display:block!important;color:var(--navy)!important}
+body .sf-dr-head .sf-dev-tx small{display:block!important;color:var(--navy)!important;opacity:.75}
+
 .hero-logo{width:clamp(54px,14vw,78px);height:auto;vertical-align:middle;margin-inline-end:8px;filter:drop-shadow(0 6px 10px #0006)}
 </style>
 </head>
@@ -2083,7 +2095,10 @@ function sub(){const d=new Date();const w=weekNo(d);const ds=d.toLocaleDateStrin
 function ensureHead(){if($('sfPageHead'))return;const m=document.querySelector('main.wrap');if(!m)return;const h=document.createElement('div');h.id='sfPageHead';h.innerHTML='<b id="sfBarTitle"></b><small id="sfBarSub"></small>';m.insertBefore(h,m.firstChild)}
 function setBar(){ensureHead();$('sfBarTitle').textContent=vname(cur);$('sfBarSub').textContent=sub();document.title='StudyFlow · '+vname(cur)}
 function renderNav(){const n=$('sfBottomNav');if(!n)return;n.innerHTML=NAV.map(([k,i,a,e])=>`<button type="button" data-go="${k}" class="${k===cur?'active':''} ${k==='focus'?'focus-main':''}" aria-label="${L()?e:a}">${sfTile(k,k==='focus'?54:38)}<span class="lbl">${L()?e:a}</span></button>`).join('')}
-function renderDrawer(){const b=$('sfDrBody');let h='';for(const g of Object.keys(GROUPS)){h+=`<div class="sf-dr-group"><h4>${GROUPS[g][L()]}</h4>`+VIEWS.filter(v=>v[4]===g).map(v=>`<button type="button" class="sf-dr-item ${v[0]===cur?'active':''}" data-go="${v[0]}">${sfTile(v[0],36)}<span>${L()?v[3]:v[2]}</span></button>`).join('')+'</div>'}
+const DEV_WA='https://wa.me/201147584583';
+window.sfDevChat=function(ctx){const v=window.SF_VERSION||'';const t=L()?`Hello, I found an issue in StudyFlow (v${v}): `:`السلام عليكم يا دكتور، لقيت مشكلة في StudyFlow (نسخة ${v}): `;const u=DEV_WA+'?text='+encodeURIComponent(t);try{const w=window.open(u,'_blank');if(!w)location.href=u}catch(e){location.href=u}};
+function devChip(){const sub=$('sfDrSub');if(!sub||!sub.parentNode)return;const box=sub.parentNode;if(box.querySelector('.sf-dev'))return;box.innerHTML=`<button type="button" class="sf-dev" id="sfDevBtn"><span class="sf-dev-ic">💬</span><span class="sf-dev-tx"><small>${L()?'Developed by':'تم التطوير بواسطة'}</small><b>Dr. Ammar A'Gaber</b></span></button>`;box.querySelector('#sfDevBtn').onclick=()=>sfDevChat()}
+function renderDrawer(){devChip();const b=$('sfDrBody');let h='';for(const g of Object.keys(GROUPS)){h+=`<div class="sf-dr-group"><h4>${GROUPS[g][L()]}</h4>`+VIEWS.filter(v=>v[4]===g).map(v=>`<button type="button" class="sf-dr-item ${v[0]===cur?'active':''}" data-go="${v[0]}">${sfTile(v[0],36)}<span>${L()?v[3]:v[2]}</span></button>`).join('')+'</div>'}
 h+=`<div class="sf-dr-group"><h4>${L()?'Theme':'الثيم'}</h4><div class="sf-themes">`+THEMES.map(t=>`<button type="button" class="sf-theme ${typeof theme!=='undefined'&&theme===t[0]?'on':''}" data-theme-pick="${t[0]}"><i style="background:${t[3]}"></i>${L()?t[2]:t[1]}</button>`).join('')+'</div></div>';b.innerHTML=h;
 const f=$('sfDrFoot');const ib=$('installBtn');f.innerHTML=`<button type="button" id="sfDrTrack">${window.sfTrackLabel?sfTrackLabel():''}</button><button type="button" id="sfDrLang">🌐 ${L()?'العربية':'English'}</button>`;if(ib){ib.removeAttribute('class');ib.style.cssText='padding:11px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--navy);font:inherit;font-weight:800;cursor:pointer';f.appendChild(ib)}}
 function openD(){$('sfDrawer').classList.add('on');$('sfScrim').classList.add('on');$('sfDrawer').setAttribute('aria-hidden','false');$('sfMenuBtn').setAttribute('aria-expanded','true');document.body.classList.add('sf-noscroll')}
@@ -2472,7 +2487,7 @@ setInterval(()=>{sfPushWidget()},10*60*1000);
 /* StudyFlow: in-app update check + "install update" button (hosted on any static host, e.g. GitHub Pages) */
 (()=>{
 'use strict';
-const VERSION='3.9.28';
+const VERSION='3.9.29';
 const $=id=>document.getElementById(id);
 const safe=f=>{try{return f()}catch(e){console.warn('[sf update]',e)}};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -2577,7 +2592,11 @@ function mount(){
  <p class="muted" id="sfUpdStatus" style="margin-top:10px"></p>
  <div id="sfPwaBox" hidden style="margin-top:12px"><button type="button" class="btn" id="sfPwaBtn">📲 ${ar()?'تحميل تطبيق الأندرويد':'Download the Android app'}</button><p class="muted" id="sfPwaTip" style="margin-top:6px"></p></div>
  <details style="margin-top:8px"><summary class="muted">${ar()?'إعدادات متقدمة':'Advanced'}</summary><label style="display:block;margin-top:8px">${ar()?'رابط التحديث (اختياري)':'Update link (optional)'}<input id="sfUpdUrl" inputmode="url" placeholder="https://username.github.io/studyflow/" dir="ltr"></label><p class="muted">${ar()?'اتركه فاضي لو بتفتح التطبيق من رابطه على الإنترنت.':'Leave empty if you open the app from its web link.'}</p></details>`;
- grid.insertBefore(p,grid.firstChild);const sd=document.createElement('div');sd.hidden=true;
+ grid.insertBefore(p,grid.firstChild);
+ if(!$('sfDevPanel')){const dp=document.createElement('div');dp.className='panel';dp.id='sfDevPanel';
+  dp.innerHTML=`<h2>🛠️ ${ar()?'تواصل مع المطوّر':'Contact the developer'}</h2><p class="muted">${ar()?'لو لقيت أي خطأ في التطبيق أو في الجدول أو المواعيد، كلّم المطوّر وهيتصلح.':'If you find a problem in the app, the schedule or the dates, message the developer.'}</p><div class="btnrow"><button type="button" class="btn" id="sfDevCall">💬 ${ar()?'كلّم المطوّر على واتساب':'Message on WhatsApp'}</button></div><p class="muted" style="margin-top:8px">${ar()?'تم التطوير بواسطة':'Developed by'} <b>Dr. Ammar A'Gaber</b></p>`;
+  grid.appendChild(dp);$('sfDevCall').onclick=()=>window.sfDevChat&&sfDevChat()}
+const sd=document.createElement('div');sd.hidden=true;
  $('sfUpdCheck').addEventListener('click',()=>check(true));
  /* install as a browser app (PWA) */
  try{
