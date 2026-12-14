@@ -2096,8 +2096,8 @@ function ensureHead(){if($('sfPageHead'))return;const m=document.querySelector('
 function setBar(){ensureHead();$('sfBarTitle').textContent=vname(cur);$('sfBarSub').textContent=sub();document.title='StudyFlow · '+vname(cur)}
 function renderNav(){const n=$('sfBottomNav');if(!n)return;n.innerHTML=NAV.map(([k,i,a,e])=>`<button type="button" data-go="${k}" class="${k===cur?'active':''} ${k==='focus'?'focus-main':''}" aria-label="${L()?e:a}">${sfTile(k,k==='focus'?54:38)}<span class="lbl">${L()?e:a}</span></button>`).join('')}
 const DEV_WA='https://wa.me/201147584583';
-window.sfDevChat=function(ctx){const v=window.SF_VERSION||'';const t=L()?`Hello, I found an issue in StudyFlow (v${v}): `:`السلام عليكم يا دكتور، لقيت مشكلة في StudyFlow (نسخة ${v}): `;const u=DEV_WA+'?text='+encodeURIComponent(t);try{const w=window.open(u,'_blank');if(!w)location.href=u}catch(e){location.href=u}};
-function devChip(){const sub=$('sfDrSub');if(!sub||!sub.parentNode)return;const box=sub.parentNode;if(box.querySelector('.sf-dev'))return;box.innerHTML=`<button type="button" class="sf-dev" id="sfDevBtn"><span class="sf-dev-ic">💬</span><span class="sf-dev-tx"><small>${L()?'Developed by':'تم التطوير بواسطة'}</small><b>Dr. Ammar A'Gaber</b></span></button>`;box.querySelector('#sfDevBtn').onclick=()=>sfDevChat()}
+window.sfDevChat=function(plain){const v=window.SF_VERSION||'';const t=L()?`Hello, I found an issue in StudyFlow (v${v}): `:`السلام عليكم يا دكتور، لقيت مشكلة في StudyFlow (نسخة ${v}): `;const u=plain?DEV_WA:DEV_WA+'?text='+encodeURIComponent(t);try{const w=window.open(u,'_blank');if(!w)location.href=u}catch(e){location.href=u}};
+function devChip(){const sub=$('sfDrSub');if(!sub||!sub.parentNode)return;const box=sub.parentNode;if(box.querySelector('.sf-dev'))return;box.innerHTML=`<button type="button" class="sf-dev" id="sfDevBtn"><span class="sf-dev-ic">💬</span><span class="sf-dev-tx"><small>${L()?'Developed by':'تم التطوير بواسطة'}</small><b>Dr. Ammar A'Gaber</b></span></button>`;box.querySelector('#sfDevBtn').onclick=()=>sfDevChat(true)}
 function renderDrawer(){devChip();const b=$('sfDrBody');let h='';for(const g of Object.keys(GROUPS)){h+=`<div class="sf-dr-group"><h4>${GROUPS[g][L()]}</h4>`+VIEWS.filter(v=>v[4]===g).map(v=>`<button type="button" class="sf-dr-item ${v[0]===cur?'active':''}" data-go="${v[0]}">${sfTile(v[0],36)}<span>${L()?v[3]:v[2]}</span></button>`).join('')+'</div>'}
 h+=`<div class="sf-dr-group"><h4>${L()?'Theme':'الثيم'}</h4><div class="sf-themes">`+THEMES.map(t=>`<button type="button" class="sf-theme ${typeof theme!=='undefined'&&theme===t[0]?'on':''}" data-theme-pick="${t[0]}"><i style="background:${t[3]}"></i>${L()?t[2]:t[1]}</button>`).join('')+'</div></div>';b.innerHTML=h;
 const f=$('sfDrFoot');const ib=$('installBtn');f.innerHTML=`<button type="button" id="sfDrTrack">${window.sfTrackLabel?sfTrackLabel():''}</button><button type="button" id="sfDrLang">🌐 ${L()?'العربية':'English'}</button>`;if(ib){ib.removeAttribute('class');ib.style.cssText='padding:11px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--navy);font:inherit;font-weight:800;cursor:pointer';f.appendChild(ib)}}
@@ -2487,7 +2487,7 @@ setInterval(()=>{sfPushWidget()},10*60*1000);
 /* StudyFlow: in-app update check + "install update" button (hosted on any static host, e.g. GitHub Pages) */
 (()=>{
 'use strict';
-const VERSION='3.9.29';
+const VERSION='3.9.30';
 const $=id=>document.getElementById(id);
 const safe=f=>{try{return f()}catch(e){console.warn('[sf update]',e)}};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
