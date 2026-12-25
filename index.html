@@ -919,6 +919,13 @@ body .sf-dr-head .sf-dev-tx b{display:block!important;color:var(--navy)!importan
 body .sf-dr-head .sf-dev-tx small{display:block!important;color:var(--navy)!important;opacity:.75}
 
 .hero-logo{width:clamp(54px,14vw,78px);height:auto;vertical-align:middle;margin-inline-end:8px;filter:drop-shadow(0 6px 10px #0006)}
+
+/* term selector (governmental) + board/formative are ahlia-only for now */
+.sf-term-bar{display:flex;gap:8px;margin:10px 0}
+.sf-term-bar button{flex:1;padding:10px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);color:var(--navy);font:inherit;font-weight:800;cursor:pointer}
+.sf-term-bar button.on{background:var(--blue);color:#fff;border-color:transparent;box-shadow:0 6px 16px #0003}
+body:not(.sf-gov) .sf-term-bar{display:none}
+body.sf-gov #sfChips,body.sf-gov #sfFormCard,body.sf-gov #sfBoardCard,body.sf-gov #sfFormPanel,body.sf-gov [data-go="board"],body.sf-gov [data-view="board"]{display:none!important}
 </style>
 </head>
 <body>
@@ -2091,7 +2098,7 @@ window.sfTile=(k,size)=>{const c=TILE[k]||TILE.settings;return `<span class="sf-
 let cur='schedule';
 const vname=v=>{const r=VIEWS.find(x=>x[0]===v);return r?(L()?r[3]:r[2]):v};
 function weekNo(d){return typeof sfCurrentWeek==='function'?sfCurrentWeek(d):6}
-function sub(){const d=new Date();const w=weekNo(d);const ds=d.toLocaleDateString(L()?'en-GB':'ar-EG',{weekday:'long',day:'numeric',month:'long'});return ds+(w>=6&&w<=40?(L()?' · Week ':' · أسبوع ')+w:'')}
+function sub(){const d=new Date();const w=weekNo(d);const ds=d.toLocaleDateString(L()?'en-GB':'ar-EG',{weekday:'long',day:'numeric',month:'long'});const g2=(localStorage.getItem('sf_track')==='gov'&&w>=20&&w<=35);return ds+(w>=6&&w<=40?(L()?' · Week ':' · أسبوع ')+(g2?(w-19)+(L()?' (T2)':' (ترم 2)'):w):'')}
 function ensureHead(){if($('sfPageHead'))return;const m=document.querySelector('main.wrap');if(!m)return;const h=document.createElement('div');h.id='sfPageHead';h.innerHTML='<b id="sfBarTitle"></b><small id="sfBarSub"></small>';m.insertBefore(h,m.firstChild)}
 function setBar(){ensureHead();$('sfBarTitle').textContent=vname(cur);$('sfBarSub').textContent=sub();document.title='StudyFlow · '+vname(cur)}
 function renderNav(){const n=$('sfBottomNav');if(!n)return;n.innerHTML=NAV.map(([k,i,a,e])=>`<button type="button" data-go="${k}" class="${k===cur?'active':''} ${k==='focus'?'focus-main':''}" aria-label="${L()?e:a}">${sfTile(k,k==='focus'?54:38)}<span class="lbl">${L()?e:a}</span></button>`).join('')}
@@ -2209,7 +2216,7 @@ window.sfSchedRender=function(){
  let di=dayIndex(selectedDay);if(di<0)di=todayIndex();
  const wk=weekItems(W),counts=Array(7).fill(0);wk.forEach(l=>{const i=dayIndex(l.day);if(i>=0)counts[i]++});
  const nav=$('personalWeekTabs');
- if(nav){nav.className='sf-wknav';nav.innerHTML=`<button type="button" data-wk="-1" aria-label="${en()?'Previous week':'الأسبوع السابق'}">${en()?'‹':'›'}</button><div class="sf-wk-mid"><b>${en()?'Week':'الأسبوع'} ${W}</b><small>${wkLabel(W)}</small></div><button type="button" data-wk="1" aria-label="${en()?'Next week':'الأسبوع التالي'}">${en()?'›':'‹'}</button><button type="button" class="sf-today" data-wk="today">${en()?'Today':'اليوم'}</button>`}
+ if(nav){nav.className='sf-wknav';nav.innerHTML=`<button type="button" data-wk="-1" aria-label="${en()?'Previous week':'الأسبوع السابق'}">${en()?'‹':'›'}</button><div class="sf-wk-mid"><b>${(window.sfTrack&&sfTrack()==='gov'&&W>=20&&W<=35)?(en()?'Term 2 · Wk ':'ترم 2 · أسبوع ')+(W-19):(en()?'Week':'الأسبوع')+' '+W}</b><small>${wkLabel(W)}</small></div><button type="button" data-wk="1" aria-label="${en()?'Next week':'الأسبوع التالي'}">${en()?'›':'‹'}</button><button type="button" class="sf-today" data-wk="today">${en()?'Today':'اليوم'}</button>`}
  const strip=$('personalDayGroups');
  if(strip){strip.className='sf-daystrip';const t0=new Date();const todayKey=t0.getFullYear()+'-'+t0.getMonth()+'-'+t0.getDate();
   strip.innerHTML=(en()?D_EN:D_AR).map((n,i)=>{const d=dateOf(W,i);const isT=(d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate())===todayKey;return `<button type="button" data-di="${i}" class="${i===di?'active':''} ${isT?'istoday':''}"><small>${en()?n.slice(0,3):n}</small><b>${d.getDate()}</b><i class="${counts[i]?'has':''}">${counts[i]||''}</i></button>`}).join('')}
@@ -2487,7 +2494,7 @@ setInterval(()=>{sfPushWidget()},10*60*1000);
 /* StudyFlow: in-app update check + "install update" button (hosted on any static host, e.g. GitHub Pages) */
 (()=>{
 'use strict';
-const VERSION='3.9.30';
+const VERSION='3.10.0';
 const $=id=>document.getElementById(id);
 const safe=f=>{try{return f()}catch(e){console.warn('[sf update]',e)}};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -2633,7 +2640,7 @@ const safe=f=>{try{return f()}catch(e){console.warn('[sf track]',e)}};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
 const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const SUBJ={An:'Anatomy',Hi:'Histology',Ph:'Physiology',Bi:'Biochemistry',Ve:'Vertical'};
+const SUBJ={An:'Anatomy',Hi:'Histology',Ph:'Physiology',Bi:'Biochemistry',Ve:'Vertical',Mi:'Microbiology',Pa:'Parasitology',Pt:'Pathology',Pm:'Pharmacology'};
 const SLOT={A:'8–10 am',B:'10–12 pm',C:'12–2 pm',D:'2–4 pm'};
 const DAY={Sat:['Saturday',0],Sun:['Sunday',1],Mon:['Monday',2],Tue:['Tuesday',3],Wed:['Wednesday',4],Thu:['Thursday',5],Fri:['Friday',6]};
 const GOV_T0=new Date(2026,9,31),AH_T0=new Date(2026,9,24);   // Saturdays that start "week 6"
@@ -2858,7 +2865,495 @@ const GOV_RAW=`6;Sun;A;L;An;;Hall 8
 12;Thu;B;P;Bi;10,11;B120, B220
 12;Thu;B;GD;Hi;5,6,7,8;B220, B120
 12;Thu;B;GD;An;1,2,3,4;C1, Hall 8
-12;Thu;C;P;Bi;3,4;Hall 7, B220`;
+12;Thu;C;P;Bi;3,4;Hall 7, B220
+20;Sun;A;L;Pm;;Hall 8
+20;Sun;B;L;Pa;;Hall 8
+20;Sun;C;L;Pt;;Hall 8
+20;Mon;A;P;Mi;1,2,3,4;C402, C418, C2, C4
+20;Mon;A;P;Pa;5,6;C403, C404
+20;Mon;A;P;Pt;7,8,9;B304, B315, B318
+20;Mon;A;P;Pm;10,11,12;C203, C204, C218
+20;Mon;B;L;Mi;;Hall 8
+20;Mon;C;L;Pm;;Hall 8
+20;Tue;A;I;;;Vertical
+20;Wed;A;P;Mi;5,6;C402, C418
+20;Wed;A;P;Pa;4;C403
+20;Wed;A;P;Pt;1,2,3;B304, B315, B318
+20;Wed;A;GD;Pm;7,8,9,10,11,12;C1, C2, Hall 8
+20;Wed;B;L;Mi;;Hall 8
+20;Wed;C;L;Pt;;Hall 8
+20;Thu;A;P;Mi;11,12;C402, C418
+20;Thu;B;P;Mi;9,10;C402, C418
+20;Thu;C;P;Mi;7,8;C402, C418
+20;Thu;A;P;Pa;7,8,9;C403, C404, C4
+20;Thu;B;P;Pa;1,2,12;C403, C404, C4
+20;Thu;C;P;Pa;3,10,11;C403, C404, C4
+20;Thu;A;P;Pt;6,10;B304, B315
+20;Thu;B;P;Pt;5,11;B304, B315
+20;Thu;C;P;Pt;4,12;B304, B315
+20;Thu;A;P;Pm;3,4,5;C203, C204, C218
+20;Thu;B;P;Pm;6,7,8;C203, C204, C218
+20;Thu;C;P;Pm;1,2,9;C203, C204, C218
+20;Thu;A;GD;Pm;1,2;C2
+20;Thu;B;GD;Pm;3,4;C2
+20;Thu;C;GD;Pm;5,6;C2
+21;Sun;A;L;Pm;;Hall 8
+21;Sun;B;L;Pa;;Hall 8
+21;Sun;C;L;Pt;;Hall 8
+21;Mon;A;P;Mi;1,2,3;C402, C418, Hall 8
+21;Mon;A;P;Pa;4,5,6;C403, C404, C4
+21;Mon;A;P;Pt;7,8,9;B304, B315, B318
+21;Mon;A;P;Pm;10,11,12;C203, C204, C218
+21;Mon;B;L;Mi;;Hall 8
+21;Mon;C;L;Pm;;Hall 8
+21;Tue;A;I;;;Vertical
+21;Wed;A;L;Pt;;Hall 8
+21;Wed;B;L;Mi;;Hall 8
+21;Wed;C;GD;Mi;1,2,3,4,5,6;C1, C2, C4
+21;Wed;C;P;Pa;10,11,12;C403, C404, C4
+21;Wed;C;P;Pm;7,8,9;C203, C204, C218
+21;Thu;A;P;Mi;7,8,9;C402, C418, C4
+21;Thu;B;P;Mi;4,5,6;C402, C418, C4
+21;Thu;C;P;Mi;10,11,12;C402, C418, C4
+21;Thu;A;GD;Mi;11,12;C4
+21;Thu;B;GD;Mi;9,10;C4
+21;Thu;C;GD;Mi;7,8;C4
+21;Thu;A;P;Pa;1,2;C403, C404
+21;Thu;B;P;Pa;7,8;C403, C404
+21;Thu;C;P;Pa;3,9;C403, C404
+21;Thu;A;P;Pt;5,6,10;B304, B315, B318
+21;Thu;B;P;Pt;3,11,12;B304, B315, B318
+21;Thu;C;P;Pt;1,2,4;B304, B315, B318
+21;Thu;A;P;Pm;3,4;C203, C218
+21;Thu;B;P;Pm;1,2;C203, C218
+21;Thu;C;P;Pm;5,6;C203, C218
+22;Sun;A;L;Pm;;Hall 8
+22;Sun;B;P;Mi;4,5,6;C402, C418, C4
+22;Sun;B;GD;Pt;1,2,3,10,11,12;B120, B220, B320
+22;Sun;B;P;Pm;7,8,9;C203, C204, C218
+22;Sun;C;P;Mi;1,2,3;C402, C418, C4
+22;Sun;C;GD;Pt;4,5,6,7,8,9;B120, B220, B320
+22;Sun;C;P;Pm;10,11,12;C203, C204, C218
+22;Mon;A;L;Pt;;Hall 8
+22;Mon;B;L;Mi;;Hall 8
+22;Mon;C;L;Pa;;Hall 8
+22;Tue;A;I;;;Vertical
+22;Wed;A;L;Pt;;Hall 8
+22;Wed;B;L;Mi;;Hall 8
+22;Wed;C;P;Mi;7,8,9;C402, C418, C4
+22;Wed;C;P;Pt;10,11,12;B304, B315, B318
+22;Wed;C;GD;Pm;1,2,3,4,5,6;C1, C2, Hall 8
+22;Thu;A;P;Mi;10;C402
+22;Thu;B;P;Mi;12;C402
+22;Thu;C;P;Mi;11;C402
+22;Thu;A;GD;Mi;3,4,11,12;C4, Hall 8
+22;Thu;B;GD;Mi;5,6,7,8;C4, Hall 8
+22;Thu;C;GD;Mi;1,2,9,10;C4, Hall 8
+22;Thu;A;P;Pt;5,6,8;B304, B315, B318
+22;Thu;B;P;Pt;1,2,9;B304, B315, B318
+22;Thu;C;P;Pt;3,4,7;B304, B315, B318
+22;Thu;A;P;Pm;1,2;C203, C218
+22;Thu;B;P;Pm;3,4;C203, C218
+22;Thu;C;P;Pm;5,6;C203, C218
+22;Thu;A;GD;Pm;7,9;C2
+22;Thu;B;GD;Pm;10,11;C2
+22;Thu;C;GD;Pm;8,12;C2
+23;Sun;A;P;Mi;4,5,6;C402, C418, C4
+23;Sun;A;P;Pa;11,12;C403, C404
+23;Sun;A;P;Pt;3;B304
+23;Sun;A;GD;Pt;1,2,7,8;B120, B220
+23;Sun;A;P;Pm;9,10;C203, C218
+23;Sun;B;L;Pa;;Hall 8
+23;Sun;C;L;Pt;;Hall 8
+23;Mon;A;P;Mi;1,2,3;C402, C418, C4
+23;Mon;A;P;Pa;4,5;C403, C404
+23;Mon;A;P;Pt;6;B304
+23;Mon;A;GD;Pt;9,10,11,12;B120, B220
+23;Mon;A;P;Pm;7,8;C203, C218
+23;Mon;B;L;Mi;;Hall 8
+23;Mon;C;L;Pm;;Hall 8
+23;Tue;A;I;;;Vertical
+23;Wed;A;P;Mi;10,11,12;C402, C418, C4
+23;Wed;A;P;Pa;7,8;C403, C404
+23;Wed;A;P;Pt;9;B304
+23;Wed;A;GD;Pt;3,4,5,6;B120, B220
+23;Wed;A;P;Pm;1,2;C203, C218
+23;Wed;B;L;Mi;;Hall 8
+23;Wed;C;L;Pt;;Hall 8
+23;Thu;A;P;Mi;7;C402
+23;Thu;B;P;Mi;8;C402
+23;Thu;C;P;Mi;9;C402
+23;Thu;A;GD;Mi;1,2,11,12;C2, C4
+23;Thu;B;GD;Mi;3,4,9,10;C2, C4
+23;Thu;C;GD;Mi;5,6,7,8;C2, C4
+23;Thu;A;P;Pa;6,9;C403, C404
+23;Thu;B;P;Pa;1,2;C403, C404
+23;Thu;C;P;Pa;3,10;C403, C404
+23;Thu;A;P;Pt;5,8,10;B304, B315, B318
+23;Thu;B;P;Pt;7,11,12;B304, B315, B318
+23;Thu;C;P;Pt;1,2,4;B304, B315, B318
+23;Thu;A;P;Pm;3,4;C203, C218
+23;Thu;B;P;Pm;5,6;C203, C218
+23;Thu;C;P;Pm;11,12;C203, C218
+24;Sun;A;I;;;إجازة عيد الفطر
+24;Mon;A;I;;;إجازة عيد الفطر
+24;Tue;A;I;;;إجازة عيد الفطر
+24;Wed;A;I;;;إجازة عيد الفطر
+24;Thu;A;I;;;إجازة عيد الفطر
+25;Sun;A;L;Pm;;Hall 8
+25;Sun;B;L;Pt;;Hall 8
+25;Mon;A;GD;Mi;1,2,3,4;C2, C4
+25;Mon;A;P;Pa;9;C403
+25;Mon;A;GD;Pt;5,6,7,8;B120, B220
+25;Mon;A;P;Pm;10;C203
+25;Mon;A;GD;Pm;11,12;C1
+25;Mon;B;L;Mi;;Hall 8
+25;Mon;C;L;Pm;;Hall 8
+25;Mon;D;P;Mi;5,6,7;C402, C418, C4
+25;Mon;D;P;Pa;8;C403
+25;Mon;D;GD;Pt;1,2,3,4;B120, B220
+25;Tue;A;I;;;Vertical
+25;Wed;A;GD;Mi;9,10,11,12;C2, C4
+25;Wed;A;P;Pa;6;C403
+25;Wed;A;P;Pt;7;B304
+25;Wed;A;P;Pm;8;C203
+25;Wed;A;GD;Pm;3,4;C1
+25;Wed;B;L;Mi;;Hall 8
+25;Wed;C;GD;Mi;5,6,7,8;C2, C4
+25;Wed;C;P;Pa;4;C403
+25;Wed;C;GD;Pt;9,10,11,12;B120, B220
+25;Wed;C;P;Pm;3;C203
+25;Wed;C;GD;Pm;1,2;C1
+25;Wed;D;P;Pt;1,2;B304, B315
+25;Wed;D;P;Pm;11;C203
+25;Wed;D;GD;Pm;9,10;C1
+25;Thu;A;P;Mi;1,2,3;C402, C418, C4
+25;Thu;A;P;Pa;7,10;C403, C404
+25;Thu;A;P;Pt;4,8,11;B304, B315, B318
+25;Thu;A;GD;Pm;5,6;C2
+25;Thu;A;P;Pm;9,12;C203, C218
+25;Thu;B;P;Mi;4,10,12;C402, C418, C4
+25;Thu;B;P;Pa;2,11;C403, C404
+25;Thu;B;P;Pt;3,5,9;B304, B315, B318
+25;Thu;B;GD;Pm;7,8;C2
+25;Thu;B;P;Pm;1,6;C203, C218
+25;Thu;C;P;Mi;8,9,11;C402, C418, C4
+25;Thu;C;P;Pa;3,5;C403, C404
+25;Thu;C;P;Pt;6,10,12;B304, B315, B318
+25;Thu;C;P;Pm;2,4,7;C203, C204, C218
+25;Thu;D;P;Pa;1,12;C403, C404
+25;Thu;D;P;Pm;5;
+26;Sat;A;P;Pt;9,10,12;B304, B315, B318
+26;Sat;A;P;Pm;6;C203
+26;Sat;A;P;Mi;1,2;C402, C418
+26;Sat;A;P;Pa;7,8;C403, C404
+26;Sat;B;GD;Pt;7,12;B320
+26;Sat;B;GD;Pm;8,9;C2
+26;Sat;B;P;Mi;11;C402
+26;Sat;B;P;Pa;1;C403
+26;Sat;C;P;Pt;11;B304
+26;Sat;C;P;Pm;7;C203
+26;Sat;C;P;Mi;6;C402
+26;Sat;C;P;Pa;5;C403
+26;Sat;D;GD;Pt;5,6;B320
+26;Sat;D;P;Pm;11;C203
+26;Sun;A;L;Pm;;Hall 8
+26;Sun;B;L;Pa;;Hall 8
+26;Sun;C;GD;Pt;1,2;B320
+26;Sun;C;GD;Pm;3,4;C2
+26;Sun;C;P;Mi;5;C402
+26;Sun;D;P;Pt;1;B304
+26;Sun;D;P;Pm;3,4;C203, C218
+26;Sun;D;P;Pa;2;C403
+26;Mon;A;P;Pt;2,4,8;B304, B315, B318
+26;Mon;A;P;Pm;1,5;C203, C218
+26;Mon;A;GD;Pm;7,10;C2
+26;Mon;A;P;Mi;3,9,12;C402, C418, C4
+26;Mon;A;P;Pa;6,11;C403, C404
+26;Mon;B;L;Mi;;Hall 8
+26;Mon;C;P;Pt;3;B304
+26;Mon;C;GD;Pm;1,2,5,6;C1, C2
+26;Mon;C;P;Mi;4,7,8;C402, C418, C403
+26;Mon;C;P;Pa;10;C404
+26;Mon;D;P;Pt;5,6,7;B304, B315, B318
+26;Mon;D;P;Pm;2,8;C203, C218
+26;Mon;D;P;Mi;10;C402
+26;Mon;D;P;Pa;3,4;C403, C404
+26;Tue;A;I;;;Vertical
+27;Sun;A;L;Pm;;Hall 8
+27;Sun;B;L;Pa;;Hall 8
+27;Sun;C;GD;Pa;1,2,3,4;Hall 8
+27;Sun;C;P;Pt;5,6;B304, B315
+27;Sun;C;P;Mi;9,10,11;C402, C403, C418
+27;Sun;C;P;Pm;7,8;C203, C218
+27;Sun;C;P;Pt;12;B304
+27;Sun;D;GD;Pt;8,9;B320
+27;Sun;D;P;Pt;1,2;B304, B315
+27;Sun;D;GD;Pm;3,4,11,12;C1, C2
+27;Mon;A;GD;Pt;10,11;B320
+27;Mon;A;P;Pm;9;C203
+27;Mon;A;P;Pm;12;C218
+27;Mon;A;GD;Pm;1,2;C2
+27;Mon;B;L;Mi;;Hall 8
+27;Mon;C;P;Pt;11,12;B304, B315
+27;Mon;C;GD;Pm;7,8,9,10;B120, B320
+27;Mon;C;GD;Mi;1,2,3,4,5,6;C1, C2, C4
+27;Mon;D;GD;Pt;3,4;B320
+27;Mon;D;GD;Pt;9,10,11,12;B320, B120
+27;Tue;A;I;;;Vertical
+27;Wed;A;L;Pt;;Hall 8
+27;Wed;B;L;Mi;;Hall 8
+27;Wed;C;GD;Pt;1,2,3,4;B120, B220
+27;Wed;C;GD;Pm;5,6;C2
+27;Wed;C;GD;Mi;7,8,9,10,11,12;B320, C1, C4
+27;Wed;D;GD;Pt;5,6,7,8;C2, B320
+27;Wed;D;P;Pm;10,12;C203, C218
+27;Wed;D;P;Pa;9;C403
+27;Thu;A;P;Mi;1,2,12;C402, C418, C403
+27;Thu;A;GD;Pa;5,6,7,8;Hall 8
+27;Thu;A;P;Pt;3,4;B304, B315
+27;Thu;A;P;Pm;9,10,11;C203, C204, C2
+27;Thu;B;P;Mi;3,4,5;C402, C418, C4
+27;Thu;B;GD;Pa;9,10,11,12;Hall 8
+27;Thu;B;P;Pt;7,8;B304, B315
+27;Thu;B;P;Pm;1,2,6;C203, C204, C2
+27;Thu;C;P;Mi;6,7,8;C402, C418, C4
+27;Thu;C;P;Pt;9,10;B304, B315
+27;Thu;C;P;Pm;3,4,5;C203, C204, C2
+27;Thu;C;GD;Pm;11,12;Hall 8
+28;Sun;A;L;Pm;;Hall 8
+28;Sun;B;L;Pa;;Hall 8
+28;Sun;C;P;Pt;10,11;B304, B315
+28;Sun;C;GD;Pm;4,5,6,7,8,9;C1, C2, C4
+28;Sun;C;P;Mi;1,2,3,12;C402, C403, C404, C418
+28;Sun;D;GD;Pt;11,12;B320
+28;Sun;D;GD;Pm;1,6;C2
+28;Sun;D;P;Pm;4,9,10;C203, C204, C218
+28;Mon;A;L;Pm;;Hall 8
+28;Mon;B;L;Mi;;Hall 8
+28;Mon;C;GD;Pt;1,2,3,4;B320, B120
+28;Mon;C;GD;Pm;11,12;C2
+28;Mon;C;GD;Mi;5,6,7,8,9,10;B320, C2, C4
+28;Mon;D;GD;Pt;5,6,7,8;B320, C2
+28;Mon;D;P;Pm;10;C203
+28;Tue;A;I;;;Vertical
+28;Wed;A;L;Pt;;Hall 8
+28;Wed;B;L;Mi;;Hall 8
+28;Wed;C;GD;Pt;9,10;B320
+28;Wed;C;P;Pm;11,12;C203, C218
+28;Wed;C;GD;Mi;1,2,3,4;C2, C4
+28;Wed;C;GD;Pm;5,8;C1
+28;Wed;D;P;Pt;12;B304
+28;Wed;D;GD;Pm;3,10;C2
+28;Wed;D;P;Pm;1;C203
+28;Wed;D;P;Mi;11;C402
+28;Wed;D;P;Mi;9;C402
+28;Thu;A;P;Pt;1,2,3;B304, B315, B318
+28;Thu;A;P;Pm;7,8,9;C203, C204, C2
+28;Thu;A;P;Mi;4,5,6;C402, C403, C418
+28;Thu;B;P;Pt;4,5,6;B304, B315, B318
+28;Thu;B;P;Pm;1,2,3;C203, C204, C2
+28;Thu;B;GD;Pm;11,12;C1
+28;Thu;B;P;Mi;7,8,9;C402, C403, C418
+28;Thu;B;P;Mi;10;C4
+28;Thu;C;P;Pt;7,8,9;B304, B315, B318
+28;Thu;C;P;Pm;4,5,6;C203, C204, C2
+28;Thu;C;GD;Pm;1,2;C1
+28;Thu;C;GD;Mi;11,12;C1
+28;Thu;C;P;Mi;10;C402
+29;Sat;A;P;Pt;4,9,10;B304, B315, B318
+29;Sat;A;P;Pm;2,7,11,12;C203, C204, C218, C2
+29;Sat;A;P;Mi;1,3,5;C402, C403, C418
+29;Sat;B;P;Pt;12;B304
+29;Sat;B;GD;Pm;2,7;C2
+29;Sat;B;P;Mi;11;C402
+29;Sat;C;P;Pt;2;B304
+29;Sat;C;P;Pm;8;C203
+29;Sat;C;P;Mi;7;C402
+29;Sat;D;P;Pt;7,8;B304, B315
+29;Sun;A;L;Pt;;Hall 8
+29;Sun;B;L;Pa;;Hall 8
+29;Sun;C;L;Pm;;Hall 8
+29;Sun;D;P;Pt;1,6,11;B304, B315, B318
+29;Sun;D;P;Pm;3;C203
+29;Sun;D;GD;Pm;9,10;C2
+29;Sun;D;P;Mi;2,8,12;C402, C403, C418
+29;Mon;A;L;Pm;;Hall 8
+29;Mon;B;L;Mi;;Hall 8
+29;Mon;C;P;Pt;5;B304
+29;Mon;C;GD;Pm;3,4;C2
+29;Mon;C;P;Mi;6;C402
+29;Mon;D;P;Pt;3;B304
+29;Mon;D;P;Pm;5,6;C203, C218
+29;Mon;D;P;Mi;4;C402
+29;Tue;A;I;;;Vertical
+30;Sun;B;L;Pa;;Hall 8
+30;Sun;C;P;Pt;4,5;B304, B315
+30;Sun;C;GD;Mi;7,8,11,12;C4, B320
+30;Sun;C;P;Mi;6;C402
+30;Sun;C;GD;Pm;1,2,3,4;C1, C2
+30;Sun;D;P;Pt;6;B304
+30;Sun;D;GD;Pt;1,2;C1
+30;Sun;D;P;Mi;4,5;C402, C418
+30;Mon;A;L;Pt;;Hall 8
+30;Mon;B;L;Mi;;Hall 8
+30;Mon;C;L;Pm;;Hall 8
+30;Mon;D;GD;Pm;9,10,11,12;C1, C2
+30;Tue;A;I;;;Vertical
+30;Wed;A;GD;Pt;3,4;B320
+30;Wed;A;GD;Pm;5,6,7,8;C1, C2
+30;Wed;A;GD;Mi;1,2;C4
+30;Wed;B;L;Mi;;Hall 8
+30;Wed;C;GD;Pt;5,6,7,8;C1, C2
+30;Wed;C;P;Pm;11,12;C203, C218
+30;Wed;C;GD;Mi;3,4,9,10;B320, C4
+30;Wed;D;GD;Pt;9,10,11,12;C4, B320
+30;Wed;D;GD;Mi;5,6;C1
+30;Thu;A;P;Pt;1,2,3;B304, B315, B318
+30;Thu;A;P;Pm;4,5,6,10;C203, C218, C204, C2
+30;Thu;A;P;Mi;7,8,9;C402, C403, C418
+30;Thu;B;P;Pt;10,11,12;B304, B315, B318
+30;Thu;B;P;Pm;7,8,9;C203, C218, C204
+30;Thu;B;P;Mi;1,2,3;C402, C403, C418
+30;Thu;C;P;Pt;7,8,9;B304, B315, B318
+30;Thu;C;P;Pm;1,2,3;C203, C218, C204
+30;Thu;C;P;Mi;10,11,12;C402, C403, C418
+31;Sat;A;GD;Mi;1,2,3,4;C4, Hall 8
+31;Sat;A;GD1;Pm;5,6,7,8;C2, C1
+31;Sat;A;GD;Pt;9,10,11,12;B120, B220
+31;Sat;B;GD;Mi;5,6,7,8;C4, Hall 8
+31;Sat;B;GD1;Pm;9,10,11,12;C2, C1
+31;Sat;B;GD;Pt;1,2,3,4;B120, B220
+31;Sat;C;GD;Mi;9,10,11,12;C4, Hall 8
+31;Sat;C;GD1;Pm;1,2,3,4;C2, C1
+31;Sat;C;GD;Pt;5,6,7,8;B120, B220
+31;Sun;A;L;Pm;;Hall 8
+31;Sun;B;L;Pa;;Hall 8
+31;Sun;C;P;Mi;5,6,7,8;C418, C402, C403, C404
+31;Sun;C;P;Pt;2,3,4;B315, B318, B304
+31;Sun;C;GD;Pa;9,10,11,12;Hall 8
+31;Sun;D;P;Mi;12;C418
+31;Sun;D;P;Pt;6,8,9;B315, B318, B304
+31;Mon;A;L;Pt;;Hall 8
+31;Mon;B;L1;Mi;;Hall 8
+31;Mon;C;P;Mi;11;C418
+31;Mon;C;GD2;Pm;1,2,9,10;C2, C1
+31;Mon;C;P;Pt;7;B315
+31;Mon;C;GD;Pa;3,4,5,6;Hall 8
+31;Mon;D;P;Pt;1;B315
+31;Tue;A;I;;;Vertical
+31;Wed;A;P;Mi;9,10;C418, C402
+31;Wed;A;GD2;Pm;3,4,11,12;C2, C1
+31;Wed;A;P;Pt;5;B315
+31;Wed;A;GD;Pa;1,2,7,8;Hall 8
+31;Wed;B;L2;Mi;;Hall 8
+31;Wed;C;P;Mi;1,2,3,4;C418, C402, C403, C404
+31;Wed;C;GD2;Pm;5,6,7,8;C2
+31;Wed;C;P;Pt;10,11,12;B315, B318, B304
+31;Thu;A;I;;;إجازة
+32;Sun;A;I;;;إجازة
+32;Mon;A;I;;;إجازة
+32;Tue;A;P;Mi;3,4,7,8;C404, C418, C402, C4
+32;Tue;A;GD;Pm;9,10;C2
+32;Tue;A;GD1;Pt;1,2,5,6,11,12;B120, B220, C1
+32;Tue;B;L;Pm;;Hall 8
+32;Tue;C;P;Mi;11,12,2;C404, C418, C402
+32;Tue;C;GD;Pm;5,6;C2
+32;Tue;C;GD1;Pt;3,4;B120
+32;Wed;A;L;Pt;;Hall 8
+32;Wed;B;L;Mi;;Hall 8
+32;Wed;C;L;Pa;;Hall 8
+32;Thu;A;P;Mi;9,10;C418, C402
+32;Thu;A;GD;Pm;11,12;C2
+32;Thu;A;GD1;Pt;7,8;B120, B220
+32;Thu;A;GD2;Pt;5,6;B120, B220
+32;Thu;A;GD;Pa;1,2,3,4;Hall 8
+32;Thu;B;P;Mi;1;C418
+32;Thu;B;GD;Pm;3,4;C2
+32;Thu;B;GD1;Pt;9,10;B120, B220
+32;Thu;B;GD2;Pt;11,12;B120, B220
+32;Thu;B;GD;Pa;5,6,7,8;Hall 8
+32;Thu;C;P;Mi;5,6;C418, C402
+32;Thu;C;GD;Pm;7,8;C2
+32;Thu;C;GD2;Pt;1,2,3,4;B120, B220
+32;Thu;C;GD;Pa;9,10,11,12;Hall 8
+32;Thu;D;GD;Pm;1,2;C2
+32;Thu;D;GD2;Pt;7,8,9,10;B120, B220
+33;Sun;A;L;Pm;;Hall 8
+33;Sun;B;L1;Pt;;Hall 8
+33;Sun;C;GD;Mi;3,4;C4
+33;Sun;C;GD1;Pm;1,2,5,6,11,12;C2, C1, Hall 8
+33;Sun;C;GD1;Pt;7,8,9,10;B120, B220
+33;Mon;A;L2;Pt;;Hall 8
+33;Mon;B;L1;Mi;;Hall 8
+33;Mon;C;GD;Mi;1,2;C4
+33;Mon;C;GD1;Pm;3,4,7,8;C2, C1
+33;Mon;C;GD1;Pt;5,6,11,12;B120, B220
+33;Mon;C;GD2;Pt;9,10;B120, B220, Hall 8
+33;Mon;D;GD1;Pt;1,2;B120
+33;Tue;A;I;;;Vertical
+33;Wed;A;GD;Mi;5,6,7,8;C4, Hall 8
+33;Wed;A;GD1;Pm;9,10;C2, C1
+33;Wed;A;GD2;Pm;11,12;C2, C1
+33;Wed;A;GD1;Pt;3,4;B120
+33;Wed;B;L2;Mi;;Hall 8
+33;Wed;C;GD;Mi;9,10,11,12;C4, Hall 8
+33;Wed;C;GD2;Pm;3,4,7,8;C2, C1
+33;Wed;C;GD2;Pt;1,2,5,6;B120, B220
+33;Thu;A;P;Mi;5,6,7,8;C418, C402, C403, C4
+33;Thu;A;GD2;Pm;9,10;C2
+33;Thu;A;GD2;Pt;11,12;B120
+33;Thu;A;GD;Pa;1,2,3,4;Hall 8
+33;Thu;B;P;Mi;9,10,11,12;C418, C402, C403, C4
+33;Thu;B;GD2;Pm;1,2;C2
+33;Thu;B;GD2;Pt;3,4;B120
+33;Thu;B;GD;Pa;5,6,7,8;Hall 8
+33;Thu;C;P;Mi;1,2,3,4;C418, C402, C403, C4
+33;Thu;C;GD2;Pm;5,6;C2
+33;Thu;C;GD2;Pt;7,8;B120
+33;Thu;C;GD;Pa;9,10,11,12;Hall 8
+34;Sun;A;I;;;إجازة عيد الأضحى
+34;Mon;A;I;;;إجازة عيد الأضحى
+34;Tue;A;I;;;إجازة عيد الأضحى
+34;Wed;A;I;;;إجازة عيد الأضحى
+34;Thu;A;I;;;إجازة عيد الأضحى
+35;Sun;A;L;Pm;;Hall 8
+35;Sun;B;L;Pa;;Hall 8
+35;Sun;C;P1;Pm;1,4;C218, C204
+35;Sun;C;P;Pt;2,3;B315, B318
+35;Sun;C;P;Pa;5,6;C403, C404
+35;Sun;D;P;Pt;1,4;B315, B318
+35;Sun;D;P;Pa;2,3;C403, C404
+35;Mon;A;L1;Pt;;Hall 8
+35;Mon;B;L;Mi;;Hall 8
+35;Mon;C;P;Mi;4;C418
+35;Mon;C;P1;Pm;2,3;C218, C204
+35;Mon;C;P;Pt;11,12;B315, B318
+35;Mon;C;P;Pa;1;C403
+35;Mon;D;P;Pa;10;C403
+35;Tue;A;P;Mi;1,2,3;C404, C418, C402
+35;Tue;A;P1;Pm;5,6,7,8;C218, C202, C203, C204
+35;Tue;A;GD;Pt;9,10,11,12;B120, B220
+35;Tue;A;P;Pa;4;C403
+35;Tue;B;P;Mi;5,6,7;C404, C418, C402
+35;Tue;B;P1;Pm;9,10,11,12;C218, C202, C203, C204
+35;Tue;B;GD;Pt;1,2,3,4;B120, B220
+35;Tue;B;P;Pa;8;C403
+35;Tue;C;P;Mi;9,10,11;C404, C418, C402
+35;Tue;C;P2;Pm;1,2,3,4;C218, C202, C203, C204
+35;Tue;C;GD;Pt;5,6,7,8;B120, B220
+35;Tue;C;P;Pa;12;C403
+35;Tue;D;P;Pt;7,8;B315, B318
+35;Tue;D;P;Pa;9;C403
+35;Wed;A;P;Mi;12;C418
+35;Wed;A;P2;Pm;5,6,7,8;C218, C202, C203, C204
+35;Wed;A;P;Pt;9,10;B315, B318
+35;Wed;A;P;Pa;11;C403
+35;Wed;B;P;Mi;8;C418
+35;Wed;B;P2;Pm;9,10,11,12;C218, C202, C203, C204
+35;Wed;B;P;Pt;5,6;B315, B318
+35;Wed;B;P;Pa;7;C403
+35;Wed;C;L2;Pt;;Hall 8`;
 const GOV_EXAMS=[
  ['Mid: Patient, physician professionalism & ethics','2026-11-08','Mid'],
  ['Mid: Cell biology and function','2026-11-11','Mid'],
@@ -2868,7 +3363,16 @@ const GOV_EXAMS=[
  ['Practical: Principles of microscopic & macroscopic structure','2026-12-24','Practical'],
  ['Final: Principles of microscopic & macroscopic structure','2027-01-03','Final'],
  ['Final: Cell biology and function','2027-01-16','Final'],
- ['Final: Patient, physician professionalism & ethics','2027-01-21','Final']
+ ['Final: Patient, physician professionalism & ethics','2027-01-21','Final'],
+ ['Mid: Infection & Immunity','2027-03-25','Mid'],
+ ['Mid: Mechanisms & Principles of Therapy and Diseases','2027-04-15','Mid'],
+ ['Mid: History & Physical Examination','2027-04-18','Mid'],
+ ['Practical: Infection & Immunity (electronic)','2027-05-31','Practical'],
+ ['Final Practical: History & Physical Examination (written)','2027-06-03','Practical'],
+ ['Final: Infection & Immunity','2027-06-15','Final'],
+ ['Final: Mechanisms & Principles of Therapy and Diseases','2027-06-27','Final'],
+ ['Practical 1: Mechanisms & Principles of Therapy and Diseases','2027-06-29','Practical'],
+ ['Practical 2: Mechanisms & Principles of Therapy and Diseases','2027-06-30','Practical']
 ];
 const AH_EXAMS=OFFICIAL_EXAMS.map(x=>x.slice());
 const AH_WEEKS={6:WEEK6,7:WEEK7,8:WEEK8,9:WEEK9};
@@ -2915,8 +3419,9 @@ const GOV={};
    return {day:DAY[dy][0],date:d2(date),slots:['A','B','C','D'].filter(s=>byW[W][dy][s]).map(s=>({time:SLOT[s],items:byW[W][dy][s].map(r=>{
     const S=SUBJ[r.sb]||'';
     if(r.kind==='I')return {name:r.room};
-    if(r.kind==='L')return {name:S+' lecture',room:r.room,lecture:true};
-    const o={name:S+(r.kind==='GD'?' GD':' practical'),sections:r.gr.split(',').map(Number)};if(r.room)o.room=r.room;return o;
+    const kk=r.kind.replace(/\d/,''),nn=(r.kind.match(/\d/)||[''])[0],sfx=nn?' ('+nn+')':'';
+    if(kk==='L')return {name:S+' lecture'+sfx,room:r.room,lecture:true};
+    const o={name:S+(kk==='GD'?' GD':' practical')+sfx,sections:r.gr.split(',').map(Number)};if(r.room)o.room=r.room;return o;
    })}))};
   });
  });
@@ -2928,18 +3433,25 @@ const GOV={};
 
 /* ---------- public helpers used across the app ---------- */
 const track=()=>LS('sf_track')==='gov'?'gov':'ahlia';
+const term=()=>{if(track()!=='gov')return 1;const v=LS('sf_term');if(v==='1'||v==='2')return Number(v);return new Date()>=new Date(2027,1,1)?2:1};
+const termWeeks=t=>t===2?Array.from({length:16},(_,i)=>20+i):[6,7,8,9,10,11,12];
+const termClamp=w=>{const L=termWeeks(term());return Math.max(L[0],Math.min(L[L.length-1],Number(w)||L[0]))};
+window.sfTerm=term;
 window.sfTrack=track;
 window.sfUnitCount=()=>track()==='gov'?12:10;
 window.sfUnitName=()=>track()==='gov'?'Group':'Section';
 window.sfWeekData=w=>track()==='gov'?(GOV[w]||[]):(AH_WEEKS[w]||AH_WEEKS[6]);
 window.sfOfficialExams=()=>OFFICIAL_EXAMS;
 const AR_W={6:'السادس',7:'السابع',8:'الثامن',9:'التاسع',10:'العاشر',11:'الحادي عشر',12:'الثاني عشر'};
+['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر'].forEach((x,i)=>{AR_W[20+i]=x});
 window.sfWeekTitle=w=>AR_W[w]||String(w);
 function range(w,days){const t0=track()==='gov'?GOV_T0:AH_T0,f=d=>new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+7*(w-6)+d).toLocaleDateString('ar-EG',{day:'numeric',month:'long'});return f(days[0])+' – '+f(days[1])}
 window.sfWeekDesc=w=>{
  if(track()==='gov'){
   if(w===7)return range(w,[1,5])+' · أسبوع ميدترم (لا محاضرات).';
   if(w===8)return range(w,[1,5])+' · ميدترم الأحد والاثنين والثلاثاء ثم محاضرات من الأربعاء.';
+  if(w>=20){const sat=[26,29,31].includes(w);let t=range(w,[sat?0:1,5]);
+   if(w===24)t+=' · إجازة عيد الفطر.';else if(w===34)t+=' · إجازة عيد الأضحى.';else if(w===32)t+=' · الأحد والاثنين إجازة.';else if(w===31)t+=' · الخميس إجازة.';return t}
   return range(w,[w===10?0:1,5]);
  }
  return ({6:'24–28 أكتوبر 2026',7:'31 أكتوبر – 4 نوفمبر 2026',8:'7–11 نوفمبر 2026 · أسبوع امتحانات الميدترم، دون محاضرات ظاهرة في الجدول الأسبوعي.',9:'14–19 نوفمبر 2026',10:'21–25 نوفمبر 2026',11:'28 نوفمبر – 2 ديسمبر 2026',12:'5–9 ديسمبر 2026'})[w]||'';
@@ -2947,6 +3459,7 @@ window.sfWeekDesc=w=>{
 window.sfSubj=(name,fallback)=>{
  const n=String(name||'').trim().toLowerCase();
  if(/^bio/.test(n))return 'Biochemistry';if(/^anatomy/.test(n))return 'Anatomy';if(/^histology/.test(n))return 'Histology';
+ if(/^microbiology/.test(n))return 'Microbiology';if(/^pharmacology/.test(n))return 'Pharmacology';if(/^parasitology/.test(n))return 'Parasitology';if(/^pathology/.test(n))return 'Pathology';
  if(/^physiology/.test(n))return 'Physiology';if(/^professionalism/.test(n))return 'Professionalism';if(/^vertical/.test(n))return 'Vertical';
  return fallback||'';
 };
@@ -2975,11 +3488,11 @@ function applyUI(){
  if(grid){
   {
    const icon=gov?{7:'📝',8:'📝'}:{8:'📝'};
-   grid.innerHTML=[6,7,8,9,10,11,12].map(w=>`<button type="button" class="week-choice" data-select-week="${w}"><span class="week-choice-icon">${icon[w]||'📘'}</span><span><b>الأسبوع ${AR_W[w]}</b><small>${esc2(sfWeekDesc(w).split(' · ')[0])}${(gov&&w===7)||w===8?' · ميدترم':''}</small></span><span class="week-choice-arrow">↗</span></button>`).join('');
+   grid.innerHTML=(gov?termWeeks(term()):[6,7,8,9,10,11,12]).map(w=>`<button type="button" class="week-choice" data-select-week="${w}"><span class="week-choice-icon">${(gov&&term()===2&&(w===24||w===34))?'🌙':(icon[w]||'📘')}</span><span><b>الأسبوع ${AR_W[w]}</b><small>${esc2(sfWeekDesc(w).split(' · ')[0])}${(gov&&term()===1&&w===7)||(!gov&&w===8)?' · ميدترم':''}</small></span><span class="week-choice-arrow">↗</span></button>`).join('');
   }
  }
  const pd=document.querySelector('#weekPickerPanel p.muted');
- if(pd){if(gov)pd.textContent='جدول الفرقة الأولى — الترم الأول (آخر تعديل أصدرته الكلية). الأسابيع من 13 إلى 17 لم تصدر بعد؛ تقدر تضيف مواعيدها يدويًا.';else if(ORIG.desc)pd.innerHTML=ORIG.desc}
+ if(pd){if(gov)pd.textContent=term()===2?'جدول الفرقة الأولى — الترم الثاني (16 أسبوع، من 7 فبراير 2027). الأسبوع الخامس إجازة عيد الفطر والخامس عشر إجازة عيد الأضحى.':'جدول الفرقة الأولى — الترم الأول (آخر تعديل أصدرته الكلية). الأسابيع من 13 إلى 17 لم تصدر بعد؛ تقدر تضيف مواعيدها يدويًا.';else if(ORIG.desc)pd.innerHTML=ORIG.desc}
  /* group/section pickers */
  const sp=$('sectionPicker');fillUnit(sp,t,unit);
  if(sp){const lb=document.querySelector('label[for=sectionPicker]');if(lb)lb.textContent=gov?'اختار رقم المجموعة (Group) بتاعتك':'اختار رقم السكشن بتاعك';
@@ -2988,9 +3501,9 @@ function applyUI(){
  const ms=$('myScheduleSection');if(ms){const lb=ms.closest('label');if(lb&&lb.firstChild&&lb.firstChild.nodeType===3)lb.firstChild.textContent=gov?'رقم الجروب':'رقم السكشن'}
  const mw=$('myScheduleWeek');
  if(mw){
-  if(gov)mw.innerHTML=[6,7,8,9,10,11,12].map(w=>`<option value="${w}">الأسبوع ${AR_W[w]} (${range(w,[w===10?0:1,5])})</option>`).join('');
+  if(gov)mw.innerHTML=termWeeks(term()).map(w=>`<option value="${w}">الأسبوع ${AR_W[w]} (${range(w,[[10,26,29,31].includes(w)?0:1,5])})</option>`).join('');
   else if(ORIG.wk)mw.innerHTML=ORIG.wk.replace(/<option value="10">[\s\S]*?<\/option>/,[10,11,12].map(w=>`<option value="${w}">الأسبوع ${AR_W[w]} (${range(w,[0,4])})</option>`).join(''));
-  const cur=Math.max(6,Math.min(12,safe(()=>sfCurrentWeek())||6));mw.value=String(cur);
+  const cur=gov?termClamp(safe(()=>sfCurrentWeek())):Math.max(6,Math.min(12,safe(()=>sfCurrentWeek())||6));mw.value=String(cur);
  }
  const h=document.querySelector('#view-schedule .personal-section-tools h2');if(h)h.textContent=gov?'🎯 أضف مواعيد جروبك تلقائيًا':'🎯 أضف مواعيد سكشنك تلقائيًا';
  const ab=document.querySelector('#sfSchedAdd [data-open=auto]');if(ab)ab.textContent='🎯 '+(en()?(gov?'Add my group':'Add my section'):'أضف '+zh+'ي');
@@ -3001,11 +3514,15 @@ function applyUI(){
  if(tb)tb.innerHTML=gov?GOV_EXAMS.map(x=>`<tr><td>${esc2(x[0])}</td><td>${x[1].split('-').reverse().join('-')}</td></tr>`).join(''):ORIG.tb;
  const nt=document.querySelector('#view-official .official-table-wrap')?.parentElement?.querySelector('.note');
  if(nt){nt.style.display=gov?'':'none';nt.innerHTML=gov?'مواعيد الامتحانات من جدول الكلية (آخر تعديل أصدرته الكلية). الامتحان العملي لـ Principles of microscopic & macroscopic structure يوم 24/12 مذكور في الجدول بدون كلمة «practical»؛ راجع الكلية للتأكيد.':'';}
- safe(()=>{if(gov&&typeof subjects!=='undefined'&&!subjects.some(s=>s&&s.name==='Vertical')){subjects.push({name:'Vertical',active:true});if(typeof sfSave==='function')sfSave();if(typeof fillSelects==='function')fillSelects()}});
+ safe(()=>{if(gov&&typeof subjects!=='undefined'){let ch=false;['Vertical','Microbiology','Pharmacology','Parasitology','Pathology'].forEach(nm=>{if(!subjects.some(s=>s&&s.name===nm)){subjects.push({name:nm,active:true});ch=true}});if(ch){if(typeof sfSave==='function')sfSave();if(typeof fillSelects==='function')fillSelects()}}});
  /* chip + drawer */
  let chip=$('sfTrackChip');
  const panel=$('myPersonalSchedulePanel');
  if(panel&&!chip){chip=document.createElement('button');chip.type='button';chip.id='sfTrackChip';chip.addEventListener('click',()=>openChooser(false));const h2=panel.querySelector('h2');if(h2)h2.insertAdjacentElement('afterend',chip)}
+ document.body.classList.toggle('sf-gov',gov);
+ const ensureBar=(id,host,before)=>{if(!host)return;let b=$(id);if(!b){b=document.createElement('div');b.id=id;b.className='sf-term-bar';b.innerHTML='<button type="button" data-term="1"></button><button type="button" data-term="2"></button>';if(before)host.parentElement.insertBefore(b,host);else host.insertAdjacentElement('afterend',b)}
+  b.querySelectorAll('[data-term]').forEach(x=>{x.classList.toggle('on',Number(x.dataset.term)===term());x.textContent=x.dataset.term==='1'?(en()?'📘 Term 1':'📘 الترم الأول'):(en()?'📗 Term 2':'📗 الترم التاني')})};
+ ensureBar('sfTermBarO',document.querySelector('#weekPickerPanel .week-choice-grid'),true);ensureBar('sfTermBarH',chip,false);
  if(chip)chip.innerHTML=`<span>${gov?'🏛️':'🏫'}</span><b>${gov?(en()?'Governmental':'حكومي'):(en()?'Private':'أهلية')}</b><i>${window.sfUnitName()} ${unit}</i><em>✎</em>`;
  safe(()=>{if(typeof renderWeekSix==='function')renderWeekSix()});
  safe(()=>{if(typeof updateHeroExam==='function')updateHeroExam()});
@@ -3050,7 +3567,7 @@ async function commit(t,unit){
   }
  }
  LS('sf_track',t);LS('sf_section_'+t,String(unit));
- LS('sf_personal_view_week',String(Math.max(6,Math.min(t==='gov'?12:10,safe(()=>sfCurrentWeek())||6))));
+ LS('sf_personal_view_week',String(t==='gov'?termClamp(safe(()=>sfCurrentWeek())):Math.max(6,Math.min(10,safe(()=>sfCurrentWeek())||6))));
  applyUI();
  safe(()=>persist());
  safe(()=>{if(window.sfGo)sfGo('schedule')});
@@ -3068,6 +3585,10 @@ document.addEventListener('click',e=>{
  e.stopImmediatePropagation();safe(()=>{selectOfficialWeek(b.dataset.selectWeek);switchView('official')});
 },true);
 
+document.addEventListener('click',e=>{const b=e.target.closest('[data-term]');if(!b||track()!=='gov')return;
+ LS('sf_term',b.dataset.term==='2'?'2':'1');const w=termClamp(safe(()=>sfCurrentWeek()));
+ LS('sf_personal_view_week',String(w));LS('sf_my_schedule_week',String(w));LS('sf_official_week',String(w));try{activeOfficialWeek=w}catch(x){}
+ applyUI();safe(()=>{if(window.sfSchedRender)sfSchedRender()});safe(()=>{if(typeof renderWeekSix==='function')renderWeekSix()});safe(()=>{if(window.sfSyncNotifications)sfSyncNotifications()})});
 /* boot */
 applyUI();
 (function first(){
@@ -3104,7 +3625,7 @@ const setDone=(f,k,on)=>{const d=done(),h=hist();if(on){d[k]=true;if(f)h[k]={sub
 const tx=(o,k)=>en()&&o[k+'_en']?o[k+'_en']:(o[k]||'');
 function list(){
  const d=window.sfBoardData&&sfBoardData();const now=Date.now();
- return ((d&&d.formatives)||[]).filter(f=>f&&f.subject&&f.start&&f.end&&(!f.track||f.track==='all'||f.track===track()))
+ return ((d&&d.formatives)||[]).filter(f=>f&&f.subject&&f.start&&f.end&&(track()==='gov'?f.track==='gov':(!f.track||f.track==='all'||f.track==='ahlia')))
   .map(f=>Object.assign({},f,{s:new Date(f.start).getTime(),e:new Date(f.end).getTime()}))
   .filter(f=>!isNaN(f.s)&&!isNaN(f.e)&&f.e>now-6*36e5).sort((a,b)=>a.s-b.s);
 }
