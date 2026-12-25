@@ -2494,7 +2494,7 @@ setInterval(()=>{sfPushWidget()},10*60*1000);
 /* StudyFlow: in-app update check + "install update" button (hosted on any static host, e.g. GitHub Pages) */
 (()=>{
 'use strict';
-const VERSION='3.10.1';
+const VERSION='3.10.2';
 const $=id=>document.getElementById(id);
 const safe=f=>{try{return f()}catch(e){console.warn('[sf update]',e)}};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -2957,7 +2957,7 @@ const GOV_RAW=`6;Sun;A;L;An;;Hall 8
 22;Thu;C;P;Pm;5,6;C203, C218
 22;Thu;A;GD;Pm;7,9;C2
 22;Thu;B;GD;Pm;10,11;C2
-22;Thu;C;GD;Pm;8,12;C2
+22;Thu;C;GD;Pm;2,12;C2
 23;Sun;A;P;Mi;4,5,6;C402, C418, C4
 23;Sun;A;P;Pa;11,12;C403, C404
 23;Sun;A;P;Pt;3;B304
@@ -3125,8 +3125,8 @@ const GOV_RAW=`6;Sun;A;L;An;;Hall 8
 28;Sun;B;L;Pa;;Hall 8
 28;Sun;C;P;Pt;10,11;B304, B315
 28;Sun;C;GD;Pm;4,5,6,7,8,9;C1, C2, C4
-28;Sun;C;P;Mi;1,2,3,12;C402, C403, C404, C418
-28;Sun;D;GD;Pt;11,12;B320
+28;Sun;C;P;Mi;1,2,3,12;C402, C403, C404, C4018
+28;Sun;D;GD;Pt;11,12;B230
 28;Sun;D;GD;Pm;1,6;C2
 28;Sun;D;P;Pm;4,9,10;C203, C204, C218
 28;Mon;A;L;Pm;;Hall 8
@@ -3248,7 +3248,7 @@ const GOV_RAW=`6;Sun;A;L;An;;Hall 8
 31;Wed;A;GD;Pa;1,2,7,8;Hall 8
 31;Wed;B;L2;Mi;;Hall 8
 31;Wed;C;P;Mi;1,2,3,4;C418, C402, C403, C404
-31;Wed;C;GD2;Pm;5,6,7,8;C2
+31;Wed;C;GD2;Pm;5,6,7,8;C2, C2
 31;Wed;C;P;Pt;10,11,12;B315, B318, B304
 31;Thu;A;I;;;إجازة
 32;Sun;A;I;;;إجازة
@@ -3339,7 +3339,7 @@ const GOV_RAW=`6;Sun;A;L;An;;Hall 8
 35;Tue;B;P1;Pm;9,10,11,12;C218, C202, C203, C204
 35;Tue;B;GD;Pt;1,2,3,4;B120, B220
 35;Tue;B;P;Pa;8;C403
-35;Tue;C;P;Mi;9,10,11;C404, C418, C402
+35;Tue;C;P;Mi;9,10,11;C404, C418, 402
 35;Tue;C;P2;Pm;1,2,3,4;C218, C202, C203, C204
 35;Tue;C;GD;Pt;5,6,7,8;B120, B220
 35;Tue;C;P;Pa;12;C403
