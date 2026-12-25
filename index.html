@@ -1233,6 +1233,7 @@ function renderTasksOnly(){
 function refreshTaskCardsNow(){try{renderTasksOnly()}catch(e){console.error('StudyFlow task render failed',e)}try{if(window.sfSyncNotifications)sfSyncNotifications()}catch(e){}}
 window.sfRefreshTaskCards=refreshTaskCardsNow;
 
+window.sfRender=function(){return render()};
 function render(){try{renderTasksOnly()}catch{}fillSelects();if(window.sfSchedRender)window.sfSchedRender();
 
 renderTasksOnly();
@@ -2494,7 +2495,7 @@ setInterval(()=>{sfPushWidget()},10*60*1000);
 /* StudyFlow: in-app update check + "install update" button (hosted on any static host, e.g. GitHub Pages) */
 (()=>{
 'use strict';
-const VERSION='3.10.3';
+const VERSION='3.10.4';
 const $=id=>document.getElementById(id);
 const safe=f=>{try{return f()}catch(e){console.warn('[sf update]',e)}};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -3528,6 +3529,7 @@ function applyUI(){
  safe(()=>{if(typeof updateHeroExam==='function')updateHeroExam()});
  safe(()=>{if(window.sfSchedRender)window.sfSchedRender()});
  safe(()=>{if(window.sfRenderDrawer)window.sfRenderDrawer()});
+ safe(()=>{if(window.sfRender)window.sfRender()});
 }
 window.sfApplyTrack=applyUI;
 window.sfTrackLabel=()=>{const g=track()==='gov',u=LS('sf_section_'+track())||'1';return (g?'🏛️ ':'🏫 ')+(g?(en()?'Governmental':'حكومي'):(en()?'Private':'أهلية'))+' · '+window.sfUnitName()+' '+u+'  ✎'};
