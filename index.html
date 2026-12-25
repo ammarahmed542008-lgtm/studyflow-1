@@ -2102,7 +2102,7 @@ function weekNo(d){return typeof sfCurrentWeek==='function'?sfCurrentWeek(d):6}
 function sub(){const d=new Date();const w=weekNo(d);const ds=d.toLocaleDateString(L()?'en-GB':'ar-EG',{weekday:'long',day:'numeric',month:'long'});const g2=(localStorage.getItem('sf_track')==='gov'&&w>=20&&w<=35);return ds+(w>=6&&w<=40?(L()?' · Week ':' · أسبوع ')+(g2?(w-19)+(L()?' (T2)':' (ترم 2)'):w):'')}
 function ensureHead(){if($('sfPageHead'))return;const m=document.querySelector('main.wrap');if(!m)return;const h=document.createElement('div');h.id='sfPageHead';h.innerHTML='<b id="sfBarTitle"></b><small id="sfBarSub"></small>';m.insertBefore(h,m.firstChild)}
 function setBar(){ensureHead();$('sfBarTitle').textContent=vname(cur);$('sfBarSub').textContent=sub();document.title='StudyFlow · '+vname(cur)}
-function renderNav(){const n=$('sfBottomNav');if(!n)return;n.innerHTML=NAV.map(([k,i,a,e])=>`<button type="button" data-go="${k}" class="${k===cur?'active':''} ${k==='focus'?'focus-main':''}" aria-label="${L()?e:a}">${sfTile(k,k==='focus'?54:38)}<span class="lbl">${L()?e:a}</span></button>`).join('')}
+function renderNav(){const n=$('sfBottomNav');if(!n)return;n.innerHTML=NAV.map(([k,i,a,e])=>`<button type="button" data-go="${k}" class="${k===cur?'active':''} ${k==='focus'?'focus-main':''}" aria-label="${L()?e:a}">${sfTile(k,k==='focus'?54:38)}<span class="lbl">${L()?e:a}</span></button>`).join('')+VIEWS.filter(v=>!NAV.some(x=>x[0]===v[0])).map((v,j)=>`<button type="button" data-go="${v[0]}" class="lg-only${j===0?' sep':''}${v[0]===cur?' active':''}" aria-label="${L()?v[3]:v[2]}">${sfTile(v[0],38)}<span class="lbl">${L()?v[3]:v[2]}</span></button>`).join('')}
 const DEV_WA='https://wa.me/201147584583';
 window.sfDevChat=function(plain){const v=window.SF_VERSION||'';const t=L()?`Hello, I found an issue in StudyFlow (v${v}): `:`السلام عليكم يا دكتور، لقيت مشكلة في StudyFlow (نسخة ${v}): `;const u=plain?DEV_WA:DEV_WA+'?text='+encodeURIComponent(t);try{const w=window.open(u,'_blank');if(!w)location.href=u}catch(e){location.href=u}};
 function devChip(){const sub=$('sfDrSub');if(!sub||!sub.parentNode)return;const box=sub.parentNode;if(box.querySelector('.sf-dev'))return;box.innerHTML=`<button type="button" class="sf-dev" id="sfDevBtn"><span class="sf-dev-ic">💬</span><span class="sf-dev-tx"><small>${L()?'Developed by':'تم التطوير بواسطة'}</small><b>Dr. Ammar A'Gaber</b></span></button>`;box.querySelector('#sfDevBtn').onclick=()=>sfDevChat(true)}
@@ -2495,7 +2495,7 @@ setInterval(()=>{sfPushWidget()},10*60*1000);
 /* StudyFlow: in-app update check + "install update" button (hosted on any static host, e.g. GitHub Pages) */
 (()=>{
 'use strict';
-const VERSION='3.10.4';
+const VERSION='3.11.0';
 const $=id=>document.getElementById(id);
 const safe=f=>{try{return f()}catch(e){console.warn('[sf update]',e)}};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -4203,6 +4203,44 @@ safe(()=>{const o=$('focusExpandBtn'),c=$('sfFocusCollapse');if(o)o.addEventList
 safe(()=>{if(typeof renderTasksOnly==='function')renderTasksOnly()});
 })();
 
+</script>
+<style id="sf-laptop">
+/* ===== v3.11 laptop layout: sidebar + full-width grids (phone design untouched) ===== */
+.lg-only{display:none!important}
+/* selected day keeps a readable weekday label (all screens) */
+body[data-theme] .day.active small,body[data-theme] .sf-daystrip .active small,body[data-theme] .sf-daystrip .active span{color:#fff!important;opacity:.9}
+@media(min-width:1024px){
+ body{padding-inline-start:252px}
+ .lg-only{display:flex!important}
+ body[data-theme] #sfBottomNav{inset-block:0!important;inset-inline-start:0!important;inset-inline-end:auto!important;width:252px!important;max-width:none!important;margin:0!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:4px!important;padding:84px 14px 24px!important;border:0!important;border-inline-end:1px solid var(--line)!important;border-radius:0!important;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 90%,var(--blue)))!important;box-shadow:8px 0 30px -18px #0c2a4a55!important;backdrop-filter:none!important;z-index:70;overflow-y:auto}
+ body[data-theme] #sfBottomNav button{flex:none!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:12px!important;padding:8px 10px!important;border-radius:14px!important;font-size:14px!important;text-align:start;position:relative}
+ body[data-theme] #sfBottomNav button:hover{background:var(--soft)!important}
+ body[data-theme] #sfBottomNav button.active{background:var(--soft)!important;color:var(--navy)!important;box-shadow:inset 0 0 0 1px var(--line)}
+ body[data-theme] #sfBottomNav button.active:before{content:"";position:absolute;inset-block:10px;inset-inline-end:-14px;width:4px;border-radius:4px 0 0 4px;background:var(--blue)}
+ body[data-theme] #sfBottomNav button .sf-tile,body[data-theme] #sfBottomNav button.focus-main .sf-tile{--s:38px!important;width:38px!important;height:38px!important;margin:0!important;transform:none!important}
+ body[data-theme] #sfBottomNav button.active .sf-tile{transform:none!important}
+ body[data-theme] #sfBottomNav button.sep{margin-top:16px!important}
+ body[data-theme] #sfBottomNav button.sep:after{content:"";display:block!important;position:absolute;top:-10px;inset-inline:12px;height:1px;background:var(--line)}
+ #sfBottomNav .lbl{white-space:nowrap}
+ #sfSideBrand{position:fixed;top:18px;inset-inline-start:18px;z-index:71;display:flex!important;align-items:center;gap:10px;height:48px}
+ #sfSideBrand img{height:40px;width:auto;border-radius:10px}
+ #sfSideBrand b{font-size:19px;font-weight:800;color:var(--navy);letter-spacing:.2px}
+ body[data-theme] #sfMenuBtn{inset-inline-start:auto!important;inset-inline-end:calc(100vw - 252px + 14px)!important;top:20px!important}
+ main.wrap{max-width:1120px!important;padding:6px 32px 56px!important;margin-inline:auto}
+ body[data-theme] #sfPageHead{margin-inline-start:0!important;padding:24px 6px 14px!important;margin-bottom:14px!important}
+ body[data-theme] #sfBarTitle{font-size:28px}
+ body[data-view="schedule"] .exam-countdown-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;overflow:visible!important;margin:0 0 18px!important}
+ body[data-theme] .exam-countdown-box,body[data-view="schedule"] .exam-countdown-box{flex:none!important;width:auto!important;padding:18px 20px!important}
+ #sfChips{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important;gap:16px!important;margin:0 0 18px!important}
+ #sfChips .tile{width:auto!important;min-width:0!important;min-height:0!important}
+ .sf-wknav,.sf-daystrip{max-width:100%}
+}
+</style>
+<script id="sf-laptop-js">
+(function(){
+ function brand(){if(document.getElementById('sfSideBrand'))return;var src=document.querySelector('.sf-dr-logo');var d=document.createElement('div');d.id='sfSideBrand';d.style.display='none';d.innerHTML=(src?'<img alt="" src="'+src.src+'">':'')+'<b>StudyFlow</b>';document.body.appendChild(d)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',brand);else brand();
+})();
 </script>
 </body></html>
 <style id="sf-focus-hours-layout">
