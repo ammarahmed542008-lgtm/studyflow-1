@@ -1385,7 +1385,7 @@ let activeOfficialWeek = 6;
 function selectOfficialWeek(week){activeOfficialWeek=Number(week);localStorage.setItem('sf_official_week',String(activeOfficialWeek));$('weekPickerPanel').hidden=true;$('selectedWeekPanel').hidden=false;$('activeWeekTitle').textContent='الأسبوع '+sfWeekTitle(activeOfficialWeek);$('activeWeekDescription').textContent='الفترة: '+sfWeekDesc(activeOfficialWeek);renderWeekSix();}
 document.querySelectorAll('[data-select-week]').forEach(button=>button.addEventListener('click',()=>{selectOfficialWeek(button.dataset.selectWeek);switchView('official');}));
 $('backToWeeks').addEventListener('click',()=>{$('weekPickerPanel').hidden=false;$('selectedWeekPanel').hidden=true;});
-function officialTimeRange(time){const v=String(time||'').toLowerCase().replace(/[–—−]/g,'-').replace(/\s+/g,'');if(v.startsWith('8-10'))return ['08:00','10:00'];if(v.startsWith('10-12'))return ['10:00','12:00'];if(v.startsWith('12-2'))return ['12:00','14:00'];if(v.startsWith('2-4'))return ['14:00','16:00'];return [];}
+function officialTimeRange(time){const v=String(time||'').toLowerCase().replace(/[–—−]/g,'-').replace(/\s+/g,'');if(v.startsWith('9-10:30'))return ['09:00','10:30'];if(v.startsWith('10:30-12'))return ['10:30','12:00'];if(v.startsWith('12-1:30'))return ['12:00','13:30'];if(v.startsWith('8-10'))return ['08:00','10:00'];if(v.startsWith('10-12'))return ['10:00','12:00'];if(v.startsWith('12-2'))return ['12:00','14:00'];if(v.startsWith('2-4'))return ['14:00','16:00'];return [];}
 function renderWeekSix(){
  const sel=$('sectionPicker');if(!sel)return;
  const sec=Number(sel.value||localStorage.getItem('sf_section')||1);sel.value=String(sec);localStorage.setItem('sf_section',String(sec));
@@ -1408,7 +1408,7 @@ function renderWeekSix(){
 function init(){
 const toggleLang=()=>{lang=lang==='ar'?'en':'ar';localStorage.sf_lang=lang;applyLang()};const toggleTheme=()=>{const k=Object.keys(SF_THEMES);theme=k[(k.indexOf(theme)+1)%k.length];setTheme()};$('settings-preference-host').appendChild($('langBtn'));$('settings-preference-host').appendChild($('themeBtn'));$('langBtn').onclick=toggleLang;$('themeBtn').onclick=toggleTheme;$('taskSoundPreference').value=localStorage.getItem('sf_task_sound')||'bell';$('taskSoundPreference').onchange=e=>localStorage.setItem('sf_task_sound',e.target.value);$('enableWebNotifications').onclick=async()=>{try{const b=window.WebToApk;if(b&&typeof b.requestNotificationPermission==='function'){b.requestNotificationPermission();$('notificationStatus').textContent='تم طلب إذن إشعارات أندرويد. جرّب الإشعار بعد السماح.';return}}catch(e){}if(!('Notification'in window)){$('notificationStatus').textContent='هذه النسخة لا تعرض إذن إشعارات الويب؛ تأكد من تفعيل Notifications عند بناء APK.';return}let p=await Notification.requestPermission();$('notificationStatus').textContent=p==='granted'?'تم السماح بالإشعارات.':'لم يتم السماح بالإشعارات.'};$('testNativeNotification').onclick=()=>{if(window.StudyFlowNative)StudyFlowNative.testNotification();else {const ok=systemFocusNotification('StudyFlow','تجربة إشعار النظام');playAlert(localStorage.getItem('sf_task_sound')||'bell');showFocusToast('StudyFlow','تجربة الإشعار داخل التطبيق','🔔');$('notificationStatus').textContent=ok?'تم إرسال طلب إشعار النظام.':'لم تتوفر واجهة إشعار نظام معروفة في هذه البيئة؛ إشعار الصفحة وحده لا يكفي بالخلفية.'}};$('nativeReminders').onclick=()=>{if(window.StudyFlowNative)StudyFlowNative.enableReminders();else $('notificationStatus').textContent='تفعيل تذكيرات النظام متاح داخل نسخة Android.'};$('sfSaveReminderSettings')?.addEventListener('click',sfSaveReminderSettings);sfReminderLoadSettings();setTimeout(()=>{sfCheckDailyGoal()},1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sfCheckDailyGoal()});$('tabs').onclick=e=>{let b=e.target.closest('[data-view]');if(b){switchView(b.dataset.view);if(b.dataset.view==='official'){$('weekPickerPanel').hidden=false;$('selectedWeekPanel').hidden=true;}}};
 $('treeChoices').onclick=e=>{const b=e.target.closest('[data-tree]');if(b)forestSetTree(b.dataset.tree)};$('forestDuration').onchange=forestReset;$('forestStart').onclick=forestStart;$('forestPause').onclick=()=>{forestStop();$('forestMessage').textContent='خد راحتك، شجرتك مستنياك لما ترجع 🌿'};$('forestReset').onclick=forestReset;forestPaint();forestRender();if($('sectionPicker')){$('sectionPicker').value=localStorage.getItem('sf_section')||'1';$('sectionPicker').onchange=()=>{try{localStorage.setItem('sf_section_'+(localStorage.getItem('sf_track')||'ahlia'),$('sectionPicker').value)}catch{}renderWeekSix()};}
-$('weekSixSchedule').addEventListener('click',e=>{const b=e.target.closest('[data-add-official]');if(!b||b.disabled)return;const timeText=(b.dataset.time||'').toLowerCase().replace(/[–—]/g,'-').replace(/\s+/g,'');let start='08:00',end='10:00';if(/^10-12/.test(timeText)){start='10:00';end='12:00'}else if(/^12-2/.test(timeText)){start='12:00';end='14:00'}else if(/^2-4/.test(timeText)){start='14:00';end='16:00'}else if(/^8-10/.test(timeText)){start='08:00';end='10:00'}const name=b.dataset.name||'محاضرة جامعية';const lower=name.toLowerCase();let subject=DEFAULT.find(s=>lower.includes(s.toLowerCase()))||({bio:'Biochemistry',professionalism:'Professionalism'}[lower.split(/\s+/)[0]]||$('lessonSubject').value||DEFAULT[0]);if(/^bio/i.test(name))subject='Biochemistry';else if(/^anatomy\b/i.test(name))subject='Anatomy';else if(/^histology\b/i.test(name))subject='Histology';else if(/^physiology\b/i.test(name))subject='Physiology';else if(/^professionalism\b/i.test(name))subject='Professionalism';else subject=sfSubj(name,subject);const day=normalizeDay(b.dataset.day);const kind=sfKindOf(name,b.dataset.lecture==='1');const key=b.dataset.addOfficial;const semantic=(l)=>Number(l.officialWeek||String(l.officialKey||'').match(/^week(\d+)/i)?.[1]||0)===Number(b.dataset.week||activeOfficialWeek)&&dayIndex(l.day)===dayIndex(day)&&String(l.start||'')===start&&String(l.end||'')===end&&String(l.name||'').trim().toLowerCase()===name.trim().toLowerCase();if(lessons.some(l=>l.officialKey===key||semantic(l))){b.textContent='✓ مضاف لجدولي';b.classList.add('added');b.disabled=true;return}lessons.push({id:uid(),name,subject,kind,day,start,end,place:b.dataset.room||'',done:false,officialKey:key,origin:'official',officialWeek:Number(b.dataset.week||activeOfficialWeek)});selectedDay=day;persist();renderWeekSix();switchView('schedule');showFocusToast('تمت الإضافة لجدولك',`${name} — ${day} ${start}–${end}`,'✅',4000);});$('days').onclick=e=>{const b=e.target.closest('[data-day]');if(b){selectedDay=normalizeDay(b.dataset.day);render();}};if($('personalWeekTabs'))$('personalWeekTabs').onclick=e=>{const b=e.target.closest('[data-personal-week]');if(!b)return;localStorage.setItem('sf_personal_view_week',b.dataset.personalWeek);localStorage.setItem('sf_my_schedule_week',b.dataset.personalWeek);if($('lessonManualWeek'))$('lessonManualWeek').value=b.dataset.personalWeek;if($('myScheduleWeek'))$('myScheduleWeek').value=b.dataset.personalWeek;selectedDay=days()[0];render();};
+$('weekSixSchedule').addEventListener('click',e=>{const b=e.target.closest('[data-add-official]');if(!b||b.disabled)return;const timeText=(b.dataset.time||'').toLowerCase().replace(/[–—]/g,'-').replace(/\s+/g,'');let start='08:00',end='10:00';if(/^9-10:30/.test(timeText)){start='09:00';end='10:30'}else if(/^10:30-12/.test(timeText)){start='10:30';end='12:00'}else if(/^12-1:30/.test(timeText)){start='12:00';end='13:30'}else if(/^10-12/.test(timeText)){start='10:00';end='12:00'}else if(/^12-2/.test(timeText)){start='12:00';end='14:00'}else if(/^2-4/.test(timeText)){start='14:00';end='16:00'}else if(/^8-10/.test(timeText)){start='08:00';end='10:00'}const name=b.dataset.name||'محاضرة جامعية';const lower=name.toLowerCase();let subject=DEFAULT.find(s=>lower.includes(s.toLowerCase()))||({bio:'Biochemistry',professionalism:'Professionalism'}[lower.split(/\s+/)[0]]||$('lessonSubject').value||DEFAULT[0]);if(/^bio/i.test(name))subject='Biochemistry';else if(/^anatomy\b/i.test(name))subject='Anatomy';else if(/^histology\b/i.test(name))subject='Histology';else if(/^physiology\b/i.test(name))subject='Physiology';else if(/^professionalism\b/i.test(name))subject='Professionalism';else subject=sfSubj(name,subject);const day=normalizeDay(b.dataset.day);const kind=sfKindOf(name,b.dataset.lecture==='1');const key=b.dataset.addOfficial;const semantic=(l)=>Number(l.officialWeek||String(l.officialKey||'').match(/^week(\d+)/i)?.[1]||0)===Number(b.dataset.week||activeOfficialWeek)&&dayIndex(l.day)===dayIndex(day)&&String(l.start||'')===start&&String(l.end||'')===end&&String(l.name||'').trim().toLowerCase()===name.trim().toLowerCase();if(lessons.some(l=>l.officialKey===key||semantic(l))){b.textContent='✓ مضاف لجدولي';b.classList.add('added');b.disabled=true;return}lessons.push({id:uid(),name,subject,kind,day,start,end,place:b.dataset.room||'',done:false,officialKey:key,origin:'official',officialWeek:Number(b.dataset.week||activeOfficialWeek)});selectedDay=day;persist();renderWeekSix();switchView('schedule');showFocusToast('تمت الإضافة لجدولك',`${name} — ${day} ${start}–${end}`,'✅',4000);});$('days').onclick=e=>{const b=e.target.closest('[data-day]');if(b){selectedDay=normalizeDay(b.dataset.day);render();}};if($('personalWeekTabs'))$('personalWeekTabs').onclick=e=>{const b=e.target.closest('[data-personal-week]');if(!b)return;localStorage.setItem('sf_personal_view_week',b.dataset.personalWeek);localStorage.setItem('sf_my_schedule_week',b.dataset.personalWeek);if($('lessonManualWeek'))$('lessonManualWeek').value=b.dataset.personalWeek;if($('myScheduleWeek'))$('myScheduleWeek').value=b.dataset.personalWeek;selectedDay=days()[0];render();};
 
 $('taskForm').onsubmit=e=>{e.preventDefault();const name=$('taskName').value.trim();if(!name){$('taskName').focus();return}const task={id:uid(),name,subject:$('taskSubject').value,due:$('taskDue').value,endTime:$('taskEndTime').value,alert:$('taskAlert').value,priority:+$('taskPriority').value,done:false,durationMinutes:Math.max(1,Math.min(300,Number($('taskDuration')?.value)||25)),estimatedMinutes:Math.max(1,Math.min(300,Number($('taskDuration')?.value)||25)),source:'manual'};tasks.push(task);if(!sfSave()){tasks.pop();return}e.target.reset();if($('taskDuration'))$('taskDuration').value='25';refreshTaskCardsNow();try{fillSelects();refreshTimerTaskOptions()}catch{}};
 $('examForm').onsubmit=e=>{e.preventDefault();const manualExam={id:uid(),type:$('examType').value,name:$('examName').value.trim(),subject:$('examSubject').value,date:$('examDate').value,prep:$('examPrep').value};if(!manualExam.name||!manualExam.date){alert(lang==='ar'?'اكتب اسم الامتحان واختر التاريخ أولًا.':'Enter an exam name and date first.');return;}
@@ -2494,7 +2494,7 @@ setInterval(()=>{sfPushWidget()},10*60*1000);
 /* StudyFlow: in-app update check + "install update" button (hosted on any static host, e.g. GitHub Pages) */
 (()=>{
 'use strict';
-const VERSION='3.10.2';
+const VERSION='3.10.3';
 const $=id=>document.getElementById(id);
 const safe=f=>{try{return f()}catch(e){console.warn('[sf update]',e)}};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -2641,7 +2641,7 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const SUBJ={An:'Anatomy',Hi:'Histology',Ph:'Physiology',Bi:'Biochemistry',Ve:'Vertical',Mi:'Microbiology',Pa:'Parasitology',Pt:'Pathology',Pm:'Pharmacology'};
-const SLOT={A:'8–10 am',B:'10–12 pm',C:'12–2 pm',D:'2–4 pm'};
+const SLOT={A:'8–10 am',B:'10–12 pm',C:'12–2 pm',D:'2–4 pm',E:'9–10:30 am',F:'10:30–12 pm',G:'12–1:30 pm'};
 const DAY={Sat:['Saturday',0],Sun:['Sunday',1],Mon:['Monday',2],Tue:['Tuesday',3],Wed:['Wednesday',4],Thu:['Thursday',5],Fri:['Friday',6]};
 const GOV_T0=new Date(2026,9,31),AH_T0=new Date(2026,9,24);   // Saturdays that start "week 6"
 const GOV_RAW=`6;Sun;A;L;An;;Hall 8
@@ -2866,135 +2866,135 @@ const GOV_RAW=`6;Sun;A;L;An;;Hall 8
 12;Thu;B;GD;Hi;5,6,7,8;B220, B120
 12;Thu;B;GD;An;1,2,3,4;C1, Hall 8
 12;Thu;C;P;Bi;3,4;Hall 7, B220
-20;Sun;A;L;Pm;;Hall 8
-20;Sun;B;L;Pa;;Hall 8
-20;Sun;C;L;Pt;;Hall 8
-20;Mon;A;P;Mi;1,2,3,4;C402, C418, C2, C4
-20;Mon;A;P;Pa;5,6;C403, C404
-20;Mon;A;P;Pt;7,8,9;B304, B315, B318
-20;Mon;A;P;Pm;10,11,12;C203, C204, C218
-20;Mon;B;L;Mi;;Hall 8
-20;Mon;C;L;Pm;;Hall 8
-20;Tue;A;I;;;Vertical
-20;Wed;A;P;Mi;5,6;C402, C418
-20;Wed;A;P;Pa;4;C403
-20;Wed;A;P;Pt;1,2,3;B304, B315, B318
-20;Wed;A;GD;Pm;7,8,9,10,11,12;C1, C2, Hall 8
-20;Wed;B;L;Mi;;Hall 8
-20;Wed;C;L;Pt;;Hall 8
-20;Thu;A;P;Mi;11,12;C402, C418
-20;Thu;B;P;Mi;9,10;C402, C418
-20;Thu;C;P;Mi;7,8;C402, C418
-20;Thu;A;P;Pa;7,8,9;C403, C404, C4
-20;Thu;B;P;Pa;1,2,12;C403, C404, C4
-20;Thu;C;P;Pa;3,10,11;C403, C404, C4
-20;Thu;A;P;Pt;6,10;B304, B315
-20;Thu;B;P;Pt;5,11;B304, B315
-20;Thu;C;P;Pt;4,12;B304, B315
-20;Thu;A;P;Pm;3,4,5;C203, C204, C218
-20;Thu;B;P;Pm;6,7,8;C203, C204, C218
-20;Thu;C;P;Pm;1,2,9;C203, C204, C218
-20;Thu;A;GD;Pm;1,2;C2
-20;Thu;B;GD;Pm;3,4;C2
-20;Thu;C;GD;Pm;5,6;C2
-21;Sun;A;L;Pm;;Hall 8
-21;Sun;B;L;Pa;;Hall 8
-21;Sun;C;L;Pt;;Hall 8
-21;Mon;A;P;Mi;1,2,3;C402, C418, Hall 8
-21;Mon;A;P;Pa;4,5,6;C403, C404, C4
-21;Mon;A;P;Pt;7,8,9;B304, B315, B318
-21;Mon;A;P;Pm;10,11,12;C203, C204, C218
-21;Mon;B;L;Mi;;Hall 8
-21;Mon;C;L;Pm;;Hall 8
-21;Tue;A;I;;;Vertical
-21;Wed;A;L;Pt;;Hall 8
-21;Wed;B;L;Mi;;Hall 8
-21;Wed;C;GD;Mi;1,2,3,4,5,6;C1, C2, C4
-21;Wed;C;P;Pa;10,11,12;C403, C404, C4
-21;Wed;C;P;Pm;7,8,9;C203, C204, C218
-21;Thu;A;P;Mi;7,8,9;C402, C418, C4
-21;Thu;B;P;Mi;4,5,6;C402, C418, C4
-21;Thu;C;P;Mi;10,11,12;C402, C418, C4
-21;Thu;A;GD;Mi;11,12;C4
-21;Thu;B;GD;Mi;9,10;C4
-21;Thu;C;GD;Mi;7,8;C4
-21;Thu;A;P;Pa;1,2;C403, C404
-21;Thu;B;P;Pa;7,8;C403, C404
-21;Thu;C;P;Pa;3,9;C403, C404
-21;Thu;A;P;Pt;5,6,10;B304, B315, B318
-21;Thu;B;P;Pt;3,11,12;B304, B315, B318
-21;Thu;C;P;Pt;1,2,4;B304, B315, B318
-21;Thu;A;P;Pm;3,4;C203, C218
-21;Thu;B;P;Pm;1,2;C203, C218
-21;Thu;C;P;Pm;5,6;C203, C218
-22;Sun;A;L;Pm;;Hall 8
-22;Sun;B;P;Mi;4,5,6;C402, C418, C4
-22;Sun;B;GD;Pt;1,2,3,10,11,12;B120, B220, B320
-22;Sun;B;P;Pm;7,8,9;C203, C204, C218
-22;Sun;C;P;Mi;1,2,3;C402, C418, C4
-22;Sun;C;GD;Pt;4,5,6,7,8,9;B120, B220, B320
-22;Sun;C;P;Pm;10,11,12;C203, C204, C218
-22;Mon;A;L;Pt;;Hall 8
-22;Mon;B;L;Mi;;Hall 8
-22;Mon;C;L;Pa;;Hall 8
-22;Tue;A;I;;;Vertical
-22;Wed;A;L;Pt;;Hall 8
-22;Wed;B;L;Mi;;Hall 8
-22;Wed;C;P;Mi;7,8,9;C402, C418, C4
-22;Wed;C;P;Pt;10,11,12;B304, B315, B318
-22;Wed;C;GD;Pm;1,2,3,4,5,6;C1, C2, Hall 8
-22;Thu;A;P;Mi;10;C402
-22;Thu;B;P;Mi;12;C402
-22;Thu;C;P;Mi;11;C402
-22;Thu;A;GD;Mi;3,4,11,12;C4, Hall 8
-22;Thu;B;GD;Mi;5,6,7,8;C4, Hall 8
-22;Thu;C;GD;Mi;1,2,9,10;C4, Hall 8
-22;Thu;A;P;Pt;5,6,8;B304, B315, B318
-22;Thu;B;P;Pt;1,2,9;B304, B315, B318
-22;Thu;C;P;Pt;3,4,7;B304, B315, B318
-22;Thu;A;P;Pm;1,2;C203, C218
-22;Thu;B;P;Pm;3,4;C203, C218
-22;Thu;C;P;Pm;5,6;C203, C218
-22;Thu;A;GD;Pm;7,9;C2
-22;Thu;B;GD;Pm;10,11;C2
-22;Thu;C;GD;Pm;2,12;C2
-23;Sun;A;P;Mi;4,5,6;C402, C418, C4
-23;Sun;A;P;Pa;11,12;C403, C404
-23;Sun;A;P;Pt;3;B304
-23;Sun;A;GD;Pt;1,2,7,8;B120, B220
-23;Sun;A;P;Pm;9,10;C203, C218
-23;Sun;B;L;Pa;;Hall 8
-23;Sun;C;L;Pt;;Hall 8
-23;Mon;A;P;Mi;1,2,3;C402, C418, C4
-23;Mon;A;P;Pa;4,5;C403, C404
-23;Mon;A;P;Pt;6;B304
-23;Mon;A;GD;Pt;9,10,11,12;B120, B220
-23;Mon;A;P;Pm;7,8;C203, C218
-23;Mon;B;L;Mi;;Hall 8
-23;Mon;C;L;Pm;;Hall 8
-23;Tue;A;I;;;Vertical
-23;Wed;A;P;Mi;10,11,12;C402, C418, C4
-23;Wed;A;P;Pa;7,8;C403, C404
-23;Wed;A;P;Pt;9;B304
-23;Wed;A;GD;Pt;3,4,5,6;B120, B220
-23;Wed;A;P;Pm;1,2;C203, C218
-23;Wed;B;L;Mi;;Hall 8
-23;Wed;C;L;Pt;;Hall 8
-23;Thu;A;P;Mi;7;C402
-23;Thu;B;P;Mi;8;C402
-23;Thu;C;P;Mi;9;C402
-23;Thu;A;GD;Mi;1,2,11,12;C2, C4
-23;Thu;B;GD;Mi;3,4,9,10;C2, C4
-23;Thu;C;GD;Mi;5,6,7,8;C2, C4
-23;Thu;A;P;Pa;6,9;C403, C404
-23;Thu;B;P;Pa;1,2;C403, C404
-23;Thu;C;P;Pa;3,10;C403, C404
-23;Thu;A;P;Pt;5,8,10;B304, B315, B318
-23;Thu;B;P;Pt;7,11,12;B304, B315, B318
-23;Thu;C;P;Pt;1,2,4;B304, B315, B318
-23;Thu;A;P;Pm;3,4;C203, C218
-23;Thu;B;P;Pm;5,6;C203, C218
-23;Thu;C;P;Pm;11,12;C203, C218
+20;Sun;E;L;Pm;;Hall 8
+20;Sun;F;L;Pa;;Hall 8
+20;Sun;G;L;Pt;;Hall 8
+20;Mon;E;P;Mi;1,2,3,4;C402, C418, C2, C4
+20;Mon;E;P;Pa;5,6;C403, C404
+20;Mon;E;P;Pt;7,8,9;B304, B315, B318
+20;Mon;E;P;Pm;10,11,12;C203, C204, C218
+20;Mon;F;L;Mi;;Hall 8
+20;Mon;G;L;Pm;;Hall 8
+20;Tue;E;I;;;Vertical
+20;Wed;E;P;Mi;5,6;C402, C418
+20;Wed;E;P;Pa;4;C403
+20;Wed;E;P;Pt;1,2,3;B304, B315, B318
+20;Wed;E;GD;Pm;7,8,9,10,11,12;C1, C2, Hall 8
+20;Wed;F;L;Mi;;Hall 8
+20;Wed;G;L;Pt;;Hall 8
+20;Thu;E;P;Mi;11,12;C402, C418
+20;Thu;F;P;Mi;9,10;C402, C418
+20;Thu;G;P;Mi;7,8;C402, C418
+20;Thu;E;P;Pa;7,8,9;C403, C404, C4
+20;Thu;F;P;Pa;1,2,12;C403, C404, C4
+20;Thu;G;P;Pa;3,10,11;C403, C404, C4
+20;Thu;E;P;Pt;6,10;B304, B315
+20;Thu;F;P;Pt;5,11;B304, B315
+20;Thu;G;P;Pt;4,12;B304, B315
+20;Thu;E;P;Pm;3,4,5;C203, C204, C218
+20;Thu;F;P;Pm;6,7,8;C203, C204, C218
+20;Thu;G;P;Pm;1,2,9;C203, C204, C218
+20;Thu;E;GD;Pm;1,2;C2
+20;Thu;F;GD;Pm;3,4;C2
+20;Thu;G;GD;Pm;5,6;C2
+21;Sun;E;L;Pm;;Hall 8
+21;Sun;F;L;Pa;;Hall 8
+21;Sun;G;L;Pt;;Hall 8
+21;Mon;E;P;Mi;1,2,3;C402, C418, Hall 8
+21;Mon;E;P;Pa;4,5,6;C403, C404, C4
+21;Mon;E;P;Pt;7,8,9;B304, B315, B318
+21;Mon;E;P;Pm;10,11,12;C203, C204, C218
+21;Mon;F;L;Mi;;Hall 8
+21;Mon;G;L;Pm;;Hall 8
+21;Tue;E;I;;;Vertical
+21;Wed;E;L;Pt;;Hall 8
+21;Wed;F;L;Mi;;Hall 8
+21;Wed;G;GD;Mi;1,2,3,4,5,6;C1, C2, C4
+21;Wed;G;P;Pa;10,11,12;C403, C404, C4
+21;Wed;G;P;Pm;7,8,9;C203, C204, C218
+21;Thu;E;P;Mi;7,8,9;C402, C418, C4
+21;Thu;F;P;Mi;4,5,6;C402, C418, C4
+21;Thu;G;P;Mi;10,11,12;C402, C418, C4
+21;Thu;E;GD;Mi;11,12;C4
+21;Thu;F;GD;Mi;9,10;C4
+21;Thu;G;GD;Mi;7,8;C4
+21;Thu;E;P;Pa;1,2;C403, C404
+21;Thu;F;P;Pa;7,8;C403, C404
+21;Thu;G;P;Pa;3,9;C403, C404
+21;Thu;E;P;Pt;5,6,10;B304, B315, B318
+21;Thu;F;P;Pt;3,11,12;B304, B315, B318
+21;Thu;G;P;Pt;1,2,4;B304, B315, B318
+21;Thu;E;P;Pm;3,4;C203, C218
+21;Thu;F;P;Pm;1,2;C203, C218
+21;Thu;G;P;Pm;5,6;C203, C218
+22;Sun;E;L;Pm;;Hall 8
+22;Sun;F;P;Mi;4,5,6;C402, C418, C4
+22;Sun;F;GD;Pt;1,2,3,10,11,12;B120, B220, B320
+22;Sun;F;P;Pm;7,8,9;C203, C204, C218
+22;Sun;G;P;Mi;1,2,3;C402, C418, C4
+22;Sun;G;GD;Pt;4,5,6,7,8,9;B120, B220, B320
+22;Sun;G;P;Pm;10,11,12;C203, C204, C218
+22;Mon;E;L;Pt;;Hall 8
+22;Mon;F;L;Mi;;Hall 8
+22;Mon;G;L;Pa;;Hall 8
+22;Tue;E;I;;;Vertical
+22;Wed;E;L;Pt;;Hall 8
+22;Wed;F;L;Mi;;Hall 8
+22;Wed;G;P;Mi;7,8,9;C402, C418, C4
+22;Wed;G;P;Pt;10,11,12;B304, B315, B318
+22;Wed;G;GD;Pm;1,2,3,4,5,6;C1, C2, Hall 8
+22;Thu;E;P;Mi;10;C402
+22;Thu;F;P;Mi;12;C402
+22;Thu;G;P;Mi;11;C402
+22;Thu;E;GD;Mi;3,4,11,12;C4, Hall 8
+22;Thu;F;GD;Mi;5,6,7,8;C4, Hall 8
+22;Thu;G;GD;Mi;1,2,9,10;C4, Hall 8
+22;Thu;E;P;Pt;5,6,8;B304, B315, B318
+22;Thu;F;P;Pt;1,2,9;B304, B315, B318
+22;Thu;G;P;Pt;3,4,7;B304, B315, B318
+22;Thu;E;P;Pm;1,2;C203, C218
+22;Thu;F;P;Pm;3,4;C203, C218
+22;Thu;G;P;Pm;5,6;C203, C218
+22;Thu;E;GD;Pm;7,9;C2
+22;Thu;F;GD;Pm;10,11;C2
+22;Thu;G;GD;Pm;2,12;C2
+23;Sun;E;P;Mi;4,5,6;C402, C418, C4
+23;Sun;E;P;Pa;11,12;C403, C404
+23;Sun;E;P;Pt;3;B304
+23;Sun;E;GD;Pt;1,2,7,8;B120, B220
+23;Sun;E;P;Pm;9,10;C203, C218
+23;Sun;F;L;Pa;;Hall 8
+23;Sun;G;L;Pt;;Hall 8
+23;Mon;E;P;Mi;1,2,3;C402, C418, C4
+23;Mon;E;P;Pa;4,5;C403, C404
+23;Mon;E;P;Pt;6;B304
+23;Mon;E;GD;Pt;9,10,11,12;B120, B220
+23;Mon;E;P;Pm;7,8;C203, C218
+23;Mon;F;L;Mi;;Hall 8
+23;Mon;G;L;Pm;;Hall 8
+23;Tue;E;I;;;Vertical
+23;Wed;E;P;Mi;10,11,12;C402, C418, C4
+23;Wed;E;P;Pa;7,8;C403, C404
+23;Wed;E;P;Pt;9;B304
+23;Wed;E;GD;Pt;3,4,5,6;B120, B220
+23;Wed;E;P;Pm;1,2;C203, C218
+23;Wed;F;L;Mi;;Hall 8
+23;Wed;G;L;Pt;;Hall 8
+23;Thu;E;P;Mi;7;C402
+23;Thu;F;P;Mi;8;C402
+23;Thu;G;P;Mi;9;C402
+23;Thu;E;GD;Mi;1,2,11,12;C2, C4
+23;Thu;F;GD;Mi;3,4,9,10;C2, C4
+23;Thu;G;GD;Mi;5,6,7,8;C2, C4
+23;Thu;E;P;Pa;6,9;C403, C404
+23;Thu;F;P;Pa;1,2;C403, C404
+23;Thu;G;P;Pa;3,10;C403, C404
+23;Thu;E;P;Pt;5,8,10;B304, B315, B318
+23;Thu;F;P;Pt;7,11,12;B304, B315, B318
+23;Thu;G;P;Pt;1,2,4;B304, B315, B318
+23;Thu;E;P;Pm;3,4;C203, C218
+23;Thu;F;P;Pm;5,6;C203, C218
+23;Thu;G;P;Pm;11,12;C203, C218
 24;Sun;A;I;;;إجازة عيد الفطر
 24;Mon;A;I;;;إجازة عيد الفطر
 24;Tue;A;I;;;إجازة عيد الفطر
@@ -3416,7 +3416,7 @@ const GOV={};
  Object.keys(byW).forEach(W=>{
   GOV[W]=Object.keys(byW[W]).sort((a,b)=>DAY[a][1]-DAY[b][1]).map(dy=>{
    const di=DAY[dy][1],date=new Date(GOV_T0.getFullYear(),GOV_T0.getMonth(),GOV_T0.getDate()+7*(W-6)+di);
-   return {day:DAY[dy][0],date:d2(date),slots:['A','B','C','D'].filter(s=>byW[W][dy][s]).map(s=>({time:SLOT[s],items:byW[W][dy][s].map(r=>{
+   return {day:DAY[dy][0],date:d2(date),slots:['A','B','C','D','E','F','G'].filter(s=>byW[W][dy][s]).map(s=>({time:SLOT[s],items:byW[W][dy][s].map(r=>{
     const S=SUBJ[r.sb]||'';
     if(r.kind==='I')return {name:r.room};
     const kk=r.kind.replace(/\d/,''),nn=(r.kind.match(/\d/)||[''])[0],sfx=nn?' ('+nn+')':'';

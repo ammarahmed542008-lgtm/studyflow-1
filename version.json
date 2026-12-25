@@ -1,8 +1,12 @@
 {
- "version": "3.10.2",
+ "version": "3.10.3",
  "file": "index.html",
  "notes": "",
  "history": [
+  {
+   "version": "3.10.3",
+   "changes": []
+  },
   {
    "version": "3.10.2",
    "changes": []
