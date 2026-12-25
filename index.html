@@ -2494,7 +2494,7 @@ setInterval(()=>{sfPushWidget()},10*60*1000);
 /* StudyFlow: in-app update check + "install update" button (hosted on any static host, e.g. GitHub Pages) */
 (()=>{
 'use strict';
-const VERSION='3.10.0';
+const VERSION='3.10.1';
 const $=id=>document.getElementById(id);
 const safe=f=>{try{return f()}catch(e){console.warn('[sf update]',e)}};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -3508,12 +3508,12 @@ function applyUI(){
  const h=document.querySelector('#view-schedule .personal-section-tools h2');if(h)h.textContent=gov?'🎯 أضف مواعيد جروبك تلقائيًا':'🎯 أضف مواعيد سكشنك تلقائيًا';
  const ab=document.querySelector('#sfSchedAdd [data-open=auto]');if(ab)ab.textContent='🎯 '+(en()?(gov?'Add my group':'Add my section'):'أضف '+zh+'ي');
  /* exams */
- const exams2=gov?GOV_EXAMS:AH_EXAMS;
+ const exams2=gov?GOV_EXAMS.filter(x=>term()===2?x[1]>='2027-02-01':x[1]<'2027-02-01'):AH_EXAMS;
  OFFICIAL_EXAMS.length=0;exams2.forEach(x=>OFFICIAL_EXAMS.push(x.slice()));
  const tb=document.querySelector('.official-table tbody');
- if(tb)tb.innerHTML=gov?GOV_EXAMS.map(x=>`<tr><td>${esc2(x[0])}</td><td>${x[1].split('-').reverse().join('-')}</td></tr>`).join(''):ORIG.tb;
+ if(tb)tb.innerHTML=gov?exams2.map(x=>`<tr><td>${esc2(x[0])}</td><td>${x[1].split('-').reverse().join('-')}</td></tr>`).join(''):ORIG.tb;
  const nt=document.querySelector('#view-official .official-table-wrap')?.parentElement?.querySelector('.note');
- if(nt){nt.style.display=gov?'':'none';nt.innerHTML=gov?'مواعيد الامتحانات من جدول الكلية (آخر تعديل أصدرته الكلية). الامتحان العملي لـ Principles of microscopic & macroscopic structure يوم 24/12 مذكور في الجدول بدون كلمة «practical»؛ راجع الكلية للتأكيد.':'';}
+ if(nt){nt.style.display=gov?'':'none';nt.innerHTML=gov?(term()===2?'مواعيد امتحانات الترم الثاني من جدول الكلية.':'مواعيد الامتحانات من جدول الكلية (آخر تعديل أصدرته الكلية). الامتحان العملي لـ Principles of microscopic & macroscopic structure يوم 24/12 مذكور في الجدول بدون كلمة «practical»؛ راجع الكلية للتأكيد.'):'';}
  safe(()=>{if(gov&&typeof subjects!=='undefined'){let ch=false;['Vertical','Microbiology','Pharmacology','Parasitology','Pathology'].forEach(nm=>{if(!subjects.some(s=>s&&s.name===nm)){subjects.push({name:nm,active:true});ch=true}});if(ch){if(typeof sfSave==='function')sfSave();if(typeof fillSelects==='function')fillSelects()}}});
  /* chip + drawer */
  let chip=$('sfTrackChip');
